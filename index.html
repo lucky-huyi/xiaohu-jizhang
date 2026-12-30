@@ -881,8 +881,6 @@
 <!-- 隐藏的 Excel 文件选择器（导入用） -->
 <input type="file" id="fileImportExcel" accept=".xlsx,.xls" hidden>
 
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-
 <script>
 /* ========== 工具函数 ========== */
 const $ = s => document.querySelector(s);
@@ -1059,9 +1057,7 @@ function closeAppNameModal(){
 const SYNC_STORAGE_KEY = 'ledger.sync.v1';
 const SYNC_TOPIC_PREFIX = 'xhjz/v1/';
 const SYNC_BROKERS = [
-  'wss://broker.emqx.io:8084/mqtt',
-  'wss://broker.hivemq.com:8884/mqtt',
-  'wss://test.mosquitto.org:8081/mqtt'
+  'wss://broker.emqx.io:8084/mqtt'
 ];
 
 const ledgerSync = (function(){
@@ -1666,6 +1662,7 @@ const ledgerSync = (function(){
     updateStatusUI();
   }
   function openSyncModal(){
+    init();
     refreshUI();
     $('#syncModal').hidden = false;
     document.body.style.overflow = 'hidden';
@@ -1742,9 +1739,9 @@ const ledgerSync = (function(){
 function renderAll(){
   applyAppName();
   renderPageVisibility();
-  renderLedger();
-  renderStats();
-  renderCompare();
+  if(state.page === 'ledger') renderLedger();
+  else if(state.page === 'stats') renderStats();
+  else if(state.page === 'compare') renderCompare();
   /* 类别弹窗若打开，也刷新一下 */
   if(!$('#catModal').hidden) renderCatModal();
 }
@@ -1781,11 +1778,38 @@ function closeRecordModal(){
   document.body.style.overflow = '';
 }
 
+/* ========== Excel 组件按需加载 ========== */
+let xlsxLoadingPromise = null;
+function ensureXlsx(){
+  if(typeof XLSX !== 'undefined') return Promise.resolve(XLSX);
+  if(xlsxLoadingPromise) return xlsxLoadingPromise;
+  xlsxLoadingPromise = new Promise(function(resolve, reject){
+    const s = document.createElement('script');
+    s.src = 'xlsx.full.min.js';
+    s.async = true;
+    s.onload = function(){
+      if(typeof XLSX !== 'undefined'){
+        resolve(XLSX);
+      }else{
+        xlsxLoadingPromise = null;
+        reject(new Error('Excel 组件未就绪'));
+      }
+    };
+    s.onerror = function(){
+      xlsxLoadingPromise = null;
+      reject(new Error('Excel 组件加载失败'));
+    };
+    document.head.appendChild(s);
+  });
+  return xlsxLoadingPromise;
+}
+
 /* ========== 导出Excel 弹窗 ========== */
 function openExportModal(){
   const modal = $('#exportModal');
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
+  ensureXlsx().catch(function(){});
 
   let start = '', end = '';
   if(state.monthFilter !== 'all'){
@@ -1866,7 +1890,7 @@ function setExportQuick(kind){
   updateExportHint();
 }
 
-function doExport(){
+async function doExport(){
   const start = $('#exportStart').value;
   const end = $('#exportEnd').value;
   const typeLabel = state.exportType === 'income' ? '收入'
@@ -1877,10 +1901,8 @@ function doExport(){
     return;
   }
 
-  if(typeof XLSX === 'undefined'){
-    alert('Excel 组件加载失败，请检查网络后刷新页面');
-    return;
-  }
+  try{ await ensureXlsx(); }
+  catch(e){ alert('Excel 组件加载失败，请检查网络后刷新页面'); return; }
 
   const list = getExportFiltered();
   if(!list.length){
@@ -2746,11 +2768,9 @@ function pickField(row, names){
   return '';
 }
 
-function importExcel(file){
-  if(typeof XLSX === 'undefined'){
-    alert('Excel 组件加载失败，请检查网络后刷新页面');
-    return;
-  }
+async function importExcel(file){
+  try{ await ensureXlsx(); }
+  catch(e){ alert('Excel 组件加载失败，请检查网络后刷新页面'); return; }
 
   const reader = new FileReader();
   reader.onload = () => {
@@ -2867,6 +2887,7 @@ function bindEvents(){
     tab.addEventListener('click', () => {
       state.page = tab.dataset.page;
       renderPageVisibility();
+      if(state.page === 'ledger') renderLedger();
       if(state.page === 'stats') renderStats();
       if(state.page === 'compare') renderCompare();
     });
@@ -2950,6 +2971,7 @@ function bindEvents(){
   $('#btnOpenCatModal').addEventListener('click', openCatModal);
   $('#btnOpenExport').addEventListener('click', openExportModal);
   $('#btnImportExcel').addEventListener('click', () => {
+    ensureXlsx().catch(function(){});
     $('#fileImportExcel').click();
   });
   $('#btnClearData').addEventListener('click', openClearDataModal);
@@ -3303,7 +3325,11 @@ loadState();
 $('#dateInput').value = todayStr();
 bindEvents();
 renderAll();
-ledgerSync.init();
+if('requestIdleCallback' in window){
+  requestIdleCallback(function(){ ledgerSync.init(); }, { timeout: 1500 });
+}else{
+  setTimeout(function(){ ledgerSync.init(); }, 600);
+}
 </script>
 </body>
 </html>
