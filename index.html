@@ -1970,8 +1970,13 @@ function renderCatModal(){
       ul.innerHTML = '<li class="empty">暂无类别</li>';
       continue;
     }
-    ul.innerHTML = list.map((c, i) => {
-      const used = state.records.filter(r => r.type === type && r.category === c).length;
+    const counts = {};
+    state.records.forEach(r => {
+      if(r.type === type) counts[r.category] = (counts[r.category] || 0) + 1;
+    });
+    const items = list.map((c, i) => ({ c, i, used: counts[c] || 0 }));
+    items.sort((a, b) => (b.used - a.used) || (a.i - b.i));
+    ul.innerHTML = items.map(({ c, i, used }) => {
       return `<li>
         <span>${esc(c)}${used ? `<em class="used">${used} 笔</em>` : ''}</span>
         <button class="del" data-remove="${i}" data-type="${type}" title="删除">✕</button>
