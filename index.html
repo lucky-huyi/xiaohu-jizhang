@@ -1055,6 +1055,7 @@ function closeAppNameModal(){
 
 /* ========== 多设备同步：端到端加密 + 公共 MQTT 中转 ========== */
 const SYNC_STORAGE_KEY = 'ledger.sync.v1';
+const SYNC_COOKIE = 'xhjz_sync_v1';
 const SYNC_TOPIC_PREFIX = 'xhjz/v1/';
 const SYNC_BROKERS = [
   'wss://broker.emqx.io:8084/mqtt'
@@ -1106,23 +1107,63 @@ const ledgerSync = (function(){
     if(fromB64u(payload.k).length !== 32) throw new Error('同步链接密钥不正确');
     return { topic: payload.t, key: payload.k };
   }
+  function configFromValue(cfg){
+    if(!cfg || typeof cfg.topic !== 'string' || typeof cfg.key !== 'string') return null;
+    if(cfg.topic.indexOf(SYNC_TOPIC_PREFIX) !== 0) return null;
+    try{ if(fromB64u(cfg.key).length !== 32) return null; }catch(e){ return null; }
+    return { topic: cfg.topic, key: cfg.key };
+  }
+  function readCookieValue(name){
+    try{
+      const parts = (document.cookie || '').split(';');
+      for(let i = 0; i < parts.length; i++){
+        const p = parts[i].trim();
+        if(p.indexOf(name + '=') === 0) return p.slice(name.length + 1);
+      }
+    }catch(e){}
+    return null;
+  }
+  function writeSyncCookie(topic, key){
+    try{
+      const code = encodeCode(topic, key);
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = SYNC_COOKIE + '=' + encodeURIComponent(code) +
+        '; max-age=' + (2 * 365 * 24 * 3600) + '; path=/; SameSite=Lax' + secure;
+    }catch(e){}
+  }
+  function clearSyncCookie(){
+    try{
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = SYNC_COOKIE + '=; max-age=0; path=/; SameSite=Lax' + secure;
+    }catch(e){}
+  }
   function readConfig(){
     try{
-      const cfg = JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY) || 'null');
-      if(!cfg || typeof cfg.topic !== 'string' || typeof cfg.key !== 'string') return null;
-      if(cfg.topic.indexOf(SYNC_TOPIC_PREFIX) !== 0) return null;
-      if(fromB64u(cfg.key).length !== 32) return null;
-      return { topic: cfg.topic, key: cfg.key };
-    }catch(e){ return null; }
+      const cfg = configFromValue(JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY) || 'null'));
+      if(cfg) return cfg;
+    }catch(e){}
+    try{
+      const raw = readCookieValue(SYNC_COOKIE);
+      if(raw){
+        const cfg = configFromValue(decodeInput(decodeURIComponent(raw)));
+        if(cfg){
+          try{ localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(cfg)); }catch(e){}
+          return cfg;
+        }
+      }
+    }catch(e){}
+    return null;
   }
   function storeConfig(topic, key){
     config = { topic: topic, key: key };
     try{ localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(config)); }catch(e){}
+    writeSyncCookie(topic, key);
   }
   function clearConfig(){
     config = null;
     keyPromise = null;
     try{ localStorage.removeItem(SYNC_STORAGE_KEY); }catch(e){}
+    clearSyncCookie();
   }
   function getKey(){
     if(!keyPromise){
@@ -1366,7 +1407,7 @@ const ledgerSync = (function(){
       (online > 0 && lastSyncedAt ? ' · 最近同步 ' + timeText(lastSyncedAt) : '');
     if(detail && config){
       detail.textContent = '已连接中转节点：' + online + ' / ' + SYNC_BROKERS.length +
-        '；记账数据经端到端加密后传输。';
+        '；记账数据经端到端加密后传输。收藏或添加到主屏幕时，请使用带 #sync 的当前地址，这样每次打开都会自动同步。';
     }
     if(desc) desc.textContent = config ? ('已开启 · ' + text) : '在电脑和手机之间共享记账数据';
   }
@@ -1581,6 +1622,12 @@ const ledgerSync = (function(){
     return location.origin + location.pathname + '#sync=' +
       encodeURIComponent(encodeCode(config.topic, config.key));
   }
+  function updateUrlWithSyncHash(){
+    if(!config) return;
+    const want = '#sync=' + encodeURIComponent(encodeCode(config.topic, config.key));
+    if(location.hash === want) return;
+    try{ history.replaceState(null, '', location.pathname + location.search + want); }catch(e){}
+  }
   function refreshUI(){
     const on = !!config;
     const setup = $('#syncSetup');
@@ -1590,6 +1637,7 @@ const ledgerSync = (function(){
     if(on){
       const ta = $('#syncLink');
       if(ta) ta.value = syncLink();
+      updateUrlWithSyncHash();
     }
     updateStatusUI();
   }
@@ -1653,6 +1701,7 @@ const ledgerSync = (function(){
     if(!confirm('确定断开同步吗？本机记账数据会保留，云端空间不会删除。')) return;
     closeAllConnections();
     clearConfig();
+    try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
     refreshUI();
   }
   function syncNow(){
@@ -1698,13 +1747,12 @@ const ledgerSync = (function(){
       if(m) fromLink = decodeURIComponent(m[1]);
     }catch(e){}
     config = readConfig();
+    if(config) writeSyncCookie(config.topic, config.key);
     if(fromLink){
       try{
         const parsed = decodeInput(fromLink);
-        config = { topic: parsed.topic, key: parsed.key };
+        storeConfig(parsed.topic, parsed.key);
         keyPromise = null;
-        try{ localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify(config)); }catch(e){}
-        try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
         setTimeout(function(){ alert('已加入同步空间，数据将自动同步'); }, 400);
       }catch(e){
         setTimeout(function(){ alert('同步链接无效：' + (e.message || '格式错误')); }, 400);
@@ -1715,6 +1763,12 @@ const ledgerSync = (function(){
     window.addEventListener('online', function(){ if(config) connectAll(); });
     document.addEventListener('visibilitychange', function(){
       if(!document.hidden && config){
+        connectAll();
+        schedulePush(0);
+      }
+    });
+    window.addEventListener('pageshow', function(){
+      if(config){
         connectAll();
         schedulePush(0);
       }
