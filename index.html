@@ -1753,7 +1753,6 @@ const ledgerSync = (function(){
         const parsed = decodeInput(fromLink);
         storeConfig(parsed.topic, parsed.key);
         keyPromise = null;
-        setTimeout(function(){ alert('已加入同步空间，数据将自动同步'); }, 400);
       }catch(e){
         setTimeout(function(){ alert('同步链接无效：' + (e.message || '格式错误')); }, 400);
       }
@@ -3384,11 +3383,7 @@ loadState();
 $('#dateInput').value = todayStr();
 bindEvents();
 renderAll();
-if('requestIdleCallback' in window){
-  requestIdleCallback(function(){ ledgerSync.init(); }, { timeout: 1500 });
-}else{
-  setTimeout(function(){ ledgerSync.init(); }, 600);
-}
+ledgerSync.init();
 </script>
 </body>
 </html>
