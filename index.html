@@ -1984,6 +1984,16 @@ function clearRecordsByType(type){
   alert(`已清除全部${label}记录`);
 }
 
+function sortedCategoryItems(type){
+  const counts = {};
+  state.records.forEach(r => {
+    if(r.type === type) counts[r.category] = (counts[r.category] || 0) + 1;
+  });
+  return (state.categories[type] || [])
+    .map((c, i) => ({ c, i, used: counts[c] || 0 }))
+    .sort((a, b) => (b.used - a.used) || (a.i - b.i));
+}
+
 function renderCatModal(){
   for(const type of ['expense','income']){
     const ul = $(type === 'expense' ? '#catListExpense' : '#catListIncome');
@@ -1992,12 +2002,7 @@ function renderCatModal(){
       ul.innerHTML = '<li class="empty">暂无类别</li>';
       continue;
     }
-    const counts = {};
-    state.records.forEach(r => {
-      if(r.type === type) counts[r.category] = (counts[r.category] || 0) + 1;
-    });
-    const items = list.map((c, i) => ({ c, i, used: counts[c] || 0 }));
-    items.sort((a, b) => (b.used - a.used) || (a.i - b.i));
+    const items = sortedCategoryItems(type);
     ul.innerHTML = items.map(({ c, i, used }) => {
       return `<li>
         <span>${esc(c)}${used ? `<em class="used">${used} 笔</em>` : ''}</span>
@@ -2050,7 +2055,7 @@ function renderMonthOptions(){
 
 function renderCategorySelect(){
   const sel = $('#categorySelect');
-  const list = state.categories[state.currentType] || [];
+  const list = sortedCategoryItems(state.currentType).map(item => item.c);
   const prev = sel.value;
   if(!list.length){
     sel.innerHTML = '<option value="">— 请先在「设置 → 类别管理」添加 —</option>';
