@@ -1,2 +1,13 @@
-# xiaohu-jizhang
-Xiaohu Jizhang - personal bookkeeping web page
+# 小胡记账
+
+一个纯前端的个人记账网页，可直接部署到 GitHub Pages。
+
+## 功能
+
+- 记账：记录支出、收入，按年 / 月 / 日折叠查看
+- 统计：月度收支图表、年度收支表、类别占比
+- 对比：按月、按年做类别对比
+- 设置：类别管理、Excel 导入导出、清除收入 / 支出记录
+- 设置 → 修改名称：把「小胡记账」改成任意名称
+
+数据保存在浏览器本地（localStorage），不会上传到服务器。Excel 导入导出使用 SheetJS CDN。
