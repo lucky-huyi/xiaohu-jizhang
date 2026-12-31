@@ -366,6 +366,48 @@ input:focus,select:focus{
 form label{display:block;margin-bottom:14px;font-size:13px;color:#767B83;font-weight:500}
 form label input,form label select{margin-top:6px}
 form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
+.field-block{margin-bottom:14px}
+.field-label{display:block;margin-bottom:8px;font-size:13px;color:#767B83;font-weight:500}
+.category-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(78px,1fr));
+  gap:8px;
+}
+.cat-option{
+  min-height:44px;
+  padding:9px 6px;
+  border-radius:13px;
+  border:1px solid #ECEEF2;
+  background:#F7F8FA;
+  color:#4A5059;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:600;
+  line-height:1.35;
+  cursor:pointer;
+  word-break:break-word;
+  white-space:normal;
+  transition:background .18s, border-color .18s, color .18s, box-shadow .18s, transform .18s;
+}
+.cat-option:hover{background:#FFF2E6;border-color:#FFE0C7;color:var(--mi-orange)}
+.cat-option.active{
+  background:var(--mi-orange-soft);
+  border-color:#FFD0A8;
+  color:var(--mi-orange);
+  font-weight:700;
+  box-shadow:0 4px 12px rgba(255,105,0,.12);
+}
+.cat-option:active{transform:scale(.97)}
+.cat-empty{
+  grid-column:1 / -1;
+  margin:0;
+  padding:14px 8px;
+  border:1px dashed #E5E7EB;
+  border-radius:14px;
+  text-align:center;
+  color:#A0A4AB;
+  font-size:13px;
+}
 
 /* 弹窗 */
 .modal{
@@ -1482,9 +1524,11 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
         <button type="button" class="type-btn active" data-type="expense">支出</button>
         <button type="button" class="type-btn" data-type="income">收入</button>
       </div>
-      <label>类别
-        <select id="categorySelect"></select>
-      </label>
+      <div class="field-block">
+        <div class="field-label">类别</div>
+        <div class="category-grid" id="categoryGrid" role="listbox" aria-label="类别"></div>
+        <input type="hidden" id="categorySelect">
+      </div>
       <label>金额
         <input type="number" id="amountInput" step="0.01" min="0.01" placeholder="0.00" required inputmode="decimal">
       </label>
@@ -1688,7 +1732,7 @@ const state = {
   categories: { income: [], expense: [] },
   records: [],
   currentType: 'expense',
-  yearFilter: 'all',
+  yearFilter: String(new Date().getFullYear()),
   monthFilter: todayStr().slice(0,7),
   yearCollapse: {},
   monthCollapse: {},
@@ -2845,9 +2889,11 @@ function renderMonthOptions(){
   if(state.yearFilter !== 'all'){
     base = base.filter(r => r.date.slice(0,4) === state.yearFilter);
   }
+  const currentMonth = todayStr().slice(0,7);
+  const currentYear = currentMonth.slice(0,4);
   const months = new Set(base.map(r => r.date.slice(0,7)));
-  if(state.yearFilter === 'all'){
-    months.add(todayStr().slice(0,7));
+  if(state.yearFilter === 'all' || state.yearFilter === currentYear){
+    months.add(currentMonth);
   }
   const sorted = [...months].sort().reverse();
   if(state.monthFilter !== 'all' && !sorted.includes(state.monthFilter)){
@@ -2861,14 +2907,21 @@ function renderMonthOptions(){
 
 function renderCategorySelect(){
   const sel = $('#categorySelect');
+  const grid = $('#categoryGrid');
+  if(!sel || !grid) return;
   const list = sortedCategoryItems(state.currentType).map(item => item.c);
   const prev = sel.value;
   if(!list.length){
-    sel.innerHTML = '<option value="">— 请先在「设置 → 类别管理」添加 —</option>';
+    sel.value = '';
+    grid.innerHTML = '<p class="cat-empty">— 请先在「设置 → 类别管理」添加 —</p>';
     return;
   }
-  sel.innerHTML = list.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  if(list.includes(prev)) sel.value = prev;
+  const selected = list.includes(prev) ? prev : list[0];
+  sel.value = selected;
+  grid.innerHTML = list.map(c => {
+    const on = c === selected;
+    return `<button type="button" class="cat-option${on ? ' active' : ''}" data-category="${esc(c)}" role="option" aria-selected="${on ? 'true' : 'false'}">${esc(c)}</button>`;
+  }).join('');
 }
 
 function renderSummary(){
@@ -2888,7 +2941,7 @@ function renderList(){
                 || (b.id || '').localeCompare(a.id || ''));
   const box = $('#list');
   if(!rs.length){
-    box.innerHTML = '<p class="empty">还没有记录，点击上方「＋ 记一笔」开始吧 👆</p>';
+    box.innerHTML = '<p class="empty">当前筛选范围内还没有记录，点击底部「＋」记一笔吧</p>';
     return;
   }
 
@@ -3800,6 +3853,18 @@ function bindEvents(){
       btn.classList.add('active');
       state.currentType = btn.dataset.type;
       renderCategorySelect();
+    });
+  });
+
+  /* 记一笔：平铺类别选择 */
+  $('#categoryGrid').addEventListener('click', e => {
+    const btn = e.target.closest('.cat-option');
+    if(!btn) return;
+    $('#categorySelect').value = btn.dataset.category;
+    document.querySelectorAll('#categoryGrid .cat-option').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
   });
 
