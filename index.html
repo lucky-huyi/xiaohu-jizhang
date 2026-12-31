@@ -2839,9 +2839,15 @@ function shortMoney(n){
 
 /* ========== 数据层 ========== */
 const DEFAULT_CATEGORIES = {
+  income : ['工资','打车','吃饭','发票','公司红包'],
+  expense: ['餐饮','服饰','美容','日用','娱乐','数码','茶叶','长辈','交通','学习','住房','通讯','彩票','医疗']
+};
+const LEGACY_DEFAULT_CATEGORIES = {
   income : ['工资','奖金','兼职','投资收益','其他收入'],
   expense: ['餐饮','交通','购物','居住','娱乐','医疗','教育','其他支出']
 };
+const CATEGORY_SCHEMA_KEY = 'ledger.categoriesSchema';
+const CATEGORY_SCHEMA_VERSION = '2027-01-01';
 
 const PIE_COLORS = ['#B4512A','#C98A58','#C9A84B','#7B9A6C','#4F827C','#6A83A2',
   '#9A7184','#B6756F','#A28A63','#8C9A75','#CB8C67','#7D909B','#92745A','#BBA77A'];
@@ -2888,6 +2894,19 @@ let ymPickerMonth = 'all';
 let ymPickerPreviousOverflow = '';
 let incomePasswordMode = 'toggle';
 
+function categoriesForCurrentSchema(current){
+  const out = { income: [], expense: [] };
+  for(const type of ['income','expense']){
+    const newDefaults = DEFAULT_CATEGORIES[type];
+    const oldDefaults = LEGACY_DEFAULT_CATEGORIES[type];
+    const currentList = Array.isArray(current && current[type]) ? current[type] : [];
+    const extras = currentList.filter(c =>
+      typeof c === 'string' && c && !oldDefaults.includes(c));
+    out[type] = [...new Set([...newDefaults, ...extras])];
+  }
+  return out;
+}
+
 function loadState(){
   try{
     const c = JSON.parse(localStorage.getItem('ledger.categories') || 'null');
@@ -2916,6 +2935,18 @@ function loadState(){
   }catch(e){ state.tombstones = {}; }
   try{ state.categoriesUpdatedAt = Number(localStorage.getItem('ledger.categoriesUpdatedAt')) || 0; }catch(e){ state.categoriesUpdatedAt = 0; }
   try{ state.appNameUpdatedAt = Number(localStorage.getItem('ledger.appNameUpdatedAt')) || 0; }catch(e){ state.appNameUpdatedAt = 0; }
+  let categorySchemaReady = false;
+  try{
+    categorySchemaReady = localStorage.getItem(CATEGORY_SCHEMA_KEY) === CATEGORY_SCHEMA_VERSION;
+  }catch(e){}
+  if(!categorySchemaReady){
+    state.categories = categoriesForCurrentSchema(state.categories);
+    state.categoriesUpdatedAt = Math.max(Number(state.categoriesUpdatedAt) || 0, Date.now());
+    try{
+      localStorage.setItem(CATEGORY_SCHEMA_KEY, CATEGORY_SCHEMA_VERSION);
+      saveLocalState();
+    }catch(e){}
+  }
   try{
     const p = JSON.parse(localStorage.getItem(INCOME_PRIVACY_KEY) || 'null');
     const hasPassword = !!(p && typeof p.hash === 'string' && p.hash
