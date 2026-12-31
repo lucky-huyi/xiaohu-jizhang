@@ -1306,6 +1306,159 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
   .nav-fab-plus{font-size:32px}
 }
 
+/* ===== 记录操作、类别更换与日期滚轮 ===== */
+.action-info{
+  font-size:14px;
+  color:#4A5059;
+  margin:0 0 16px;
+  line-height:1.6;
+  word-break:break-word;
+}
+.action-list{display:flex;flex-direction:column;gap:10px}
+.action-list .btn{width:100%;padding:13px;font-size:15px;border-radius:15px}
+.btn.danger{background:#FFF1F0;color:var(--mi-red)}
+.btn.danger:hover{background:#FFE7E5}
+
+.amt-btn{
+  border:none;
+  background:transparent;
+  padding:8px 10px;
+  border-radius:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:2px;
+  cursor:pointer;
+  font-family:inherit;
+  min-height:44px;
+  transition:background .15s, transform .15s;
+}
+.amt-btn:hover{background:#FFF3E8}
+.amt-btn:active{transform:scale(.97)}
+
+.cat-name-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  border:none;
+  background:transparent;
+  padding:6px 8px;
+  border-radius:10px;
+  color:#24272C;
+  font-family:inherit;
+  font-size:14px;
+  font-weight:600;
+  line-height:1.3;
+  cursor:pointer;
+  text-align:left;
+  transition:background .15s, color .15s;
+}
+.cat-name-btn::after{content:"▾";font-size:9px;color:#B8BCC4;line-height:1}
+.cat-name-btn:hover{background:#FFF3E8;color:var(--mi-orange)}
+.cat-name-btn:hover::after{color:var(--mi-orange)}
+
+.date-field{
+  width:100%;
+  min-height:48px;
+  padding:11px 13px;
+  border:1px solid #ECEEF2;
+  border-radius:14px;
+  background:#F9FAFB;
+  color:#1F2329;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  cursor:pointer;
+  text-align:left;
+  transition:border-color .18s, background .18s, box-shadow .18s;
+}
+.date-field:hover{border-color:#FFE0C7;background:#FFF8F1}
+.date-field:focus-visible{outline:none;border-color:var(--mi-orange-2);box-shadow:0 0 0 4px rgba(255,105,0,.12)}
+.date-field::after{content:"▾";color:#B8BCC4;font-size:12px;font-weight:400;flex:none}
+.date-field .date-value{
+  color:inherit;
+  font-size:inherit;
+  font-weight:inherit;
+  flex:1;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.date-field.is-empty .date-value{color:#B4B8BF;font-weight:500}
+.range-row .date-field{width:auto;flex:1 1 140px;min-width:0;min-height:44px;padding:9px 12px;font-size:14px}
+
+.date-picker-preview{
+  text-align:center;
+  font-size:17px;
+  font-weight:700;
+  color:var(--mi-orange);
+  margin:0 0 8px;
+  font-variant-numeric:tabular-nums;
+}
+.date-wheel{
+  --wheel-h:44px;
+  position:relative;
+  display:grid;
+  grid-template-columns:1.15fr 1fr 1fr;
+  gap:6px;
+  height:calc(var(--wheel-h) * 5);
+  margin:0 0 4px;
+  overflow:hidden;
+}
+.date-wheel::before{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  top:calc(var(--wheel-h) * 2);
+  height:var(--wheel-h);
+  border-radius:12px;
+  background:var(--mi-orange-soft);
+  z-index:0;
+  pointer-events:none;
+}
+.date-wheel-col{
+  position:relative;
+  z-index:1;
+  height:100%;
+  overflow-y:auto;
+  scroll-snap-type:y mandatory;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:calc(var(--wheel-h) * 2) 0;
+  overscroll-behavior:contain;
+}
+.date-wheel-col::-webkit-scrollbar{display:none}
+.date-wheel-item{
+  height:var(--wheel-h);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  scroll-snap-align:center;
+  scroll-snap-stop:always;
+  font-size:17px;
+  font-weight:600;
+  color:#9A9FA7;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  flex:none;
+  transition:color .15s, font-size .15s;
+}
+.date-wheel-item.active{color:var(--mi-orange);font-weight:800;font-size:19px}
+.date-picker-actions{display:flex;gap:10px;margin-top:14px}
+.date-picker-actions .btn{flex:1;padding:12px;border-radius:15px}
+
+@media (max-width: 600px) {
+  .range-row .date-field{flex:1 1 100%;min-height:44px}
+  .date-picker-preview{font-size:16px}
+  .date-wheel-item{font-size:16px}
+  .date-wheel-item.active{font-size:18px}
+}
+
 </style>
 </head>
 <body>
@@ -1364,9 +1517,11 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
     <div class="panel">
       <div class="panel-head"><h2>按自定义周期统计</h2></div>
       <div class="range-row">
-        <input type="date" id="rangeStart">
+        <button type="button" class="date-field" data-date-field="rangeStart" data-placeholder="开始日期" aria-label="开始日期"><span class="date-value">开始日期</span></button>
         <span>至</span>
-        <input type="date" id="rangeEnd">
+        <button type="button" class="date-field" data-date-field="rangeEnd" data-placeholder="结束日期" aria-label="结束日期"><span class="date-value">结束日期</span></button>
+        <input type="hidden" id="rangeStart">
+        <input type="hidden" id="rangeEnd">
         <button class="btn small" data-quick="month">本月</button>
         <button class="btn small" data-quick="lastMonth">上月</button>
         <button class="btn small" data-quick="year">今年</button>
@@ -1532,9 +1687,11 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
       <label>金额
         <input type="number" id="amountInput" step="0.01" min="0.01" placeholder="0.00" required inputmode="decimal">
       </label>
-      <label>日期
-        <input type="date" id="dateInput" required>
-      </label>
+      <div class="field-block">
+        <div class="field-label">日期</div>
+        <button type="button" class="date-field" data-date-field="dateInput" data-placeholder="选择日期" aria-label="选择日期"><span class="date-value">选择日期</span></button>
+        <input type="hidden" id="dateInput">
+      </div>
       <label>备注
         <input type="text" id="noteInput" placeholder="可选">
       </label>
@@ -1552,9 +1709,11 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
       <button type="button" class="modal-close" id="btnCloseExportModal" aria-label="关闭">✕</button>
     </div>
     <div class="range-row">
-      <input type="date" id="exportStart" aria-label="开始日期">
+      <button type="button" class="date-field" data-date-field="exportStart" data-placeholder="开始日期" aria-label="开始日期"><span class="date-value">开始日期</span></button>
       <span>至</span>
-      <input type="date" id="exportEnd" aria-label="结束日期">
+      <button type="button" class="date-field" data-date-field="exportEnd" data-placeholder="结束日期" aria-label="结束日期"><span class="date-value">结束日期</span></button>
+      <input type="hidden" id="exportStart">
+      <input type="hidden" id="exportEnd">
     </div>
     <div class="export-type-row">
       <span class="export-type-label">类型：</span>
@@ -1675,6 +1834,57 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
   </div>
 </div>
 
+<!-- ================= 记录操作弹窗 ================= -->
+<div class="modal" id="recordActionModal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="recordActionTitle">
+    <div class="modal-head">
+      <h2 id="recordActionTitle">记录操作</h2>
+      <button type="button" class="modal-close" id="btnCloseRecordActionModal" aria-label="关闭">✕</button>
+    </div>
+    <p class="action-info" id="recordActionInfo"></p>
+    <div class="action-list">
+      <button type="button" class="btn primary" id="btnActionEdit">修改金额</button>
+      <button type="button" class="btn danger" id="btnActionDelete">删除记录</button>
+      <button type="button" class="btn" id="btnActionCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 更换类别弹窗 ================= -->
+<div class="modal" id="categoryChangeModal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="categoryChangeTitle">
+    <div class="modal-head">
+      <h2 id="categoryChangeTitle">更换类别</h2>
+      <button type="button" class="modal-close" id="btnCloseCategoryChangeModal" aria-label="关闭">✕</button>
+    </div>
+    <p class="action-info" id="categoryChangeInfo"></p>
+    <div class="category-grid" id="categoryChangeGrid" role="listbox" aria-label="类别"></div>
+  </div>
+</div>
+
+<!-- ================= 日期滑动选择弹窗 ================= -->
+<div class="modal" id="datePickerModal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="datePickerTitle">
+    <div class="modal-head">
+      <h2 id="datePickerTitle">选择日期</h2>
+      <button type="button" class="modal-close" id="btnCloseDatePickerModal" aria-label="关闭">✕</button>
+    </div>
+    <div class="date-picker-preview" id="datePickerPreview"></div>
+    <div class="date-wheel">
+      <div class="date-wheel-col" id="wheelYear" data-wheel="year"></div>
+      <div class="date-wheel-col" id="wheelMonth" data-wheel="month"></div>
+      <div class="date-wheel-col" id="wheelDay" data-wheel="day"></div>
+    </div>
+    <div class="date-picker-actions">
+      <button type="button" class="btn" id="btnCancelDatePicker">取消</button>
+      <button type="button" class="btn primary" id="btnConfirmDatePicker">确定</button>
+    </div>
+  </div>
+</div>
+
 <!-- 隐藏的 Excel 文件选择器（导入用） -->
 <input type="file" id="fileImportExcel" accept=".xlsx,.xls" hidden>
 
@@ -1701,6 +1911,151 @@ function addDays(dateStr, days){
 }
 function lastDayOfMonth(y, m){
   return new Date(y, m, 0).getDate();
+}
+const DATE_WHEEL_ITEM_H = 44;
+const DATE_WHEEL_START_YEAR = 1900;
+const DATE_WHEEL_END_YEAR = new Date().getFullYear() + 30;
+const datePickerState = { target:null, year:2000, month:1, day:1, syncing:false };
+let datePickerPreviousOverflow = '';
+
+function formatDateDisplay(v){
+  const p = String(v || '').split('-');
+  if(p.length !== 3) return String(v || '');
+  return `${p[0]}年${Number(p[1])}月${Number(p[2])}日`;
+}
+function updateDateDisplay(id){
+  const input = document.getElementById(id);
+  const field = document.querySelector('.date-field[data-date-field="' + id + '"]');
+  if(!field) return;
+  const label = field.querySelector('.date-value');
+  const v = input ? input.value : '';
+  if(label) label.textContent = v ? formatDateDisplay(v) : (field.dataset.placeholder || '选择日期');
+  field.classList.toggle('is-empty', !v);
+}
+function setDateValue(id, value){
+  const input = document.getElementById(id);
+  if(!input) return;
+  input.value = value || '';
+  updateDateDisplay(id);
+}
+function syncDateDisplays(){
+  document.querySelectorAll('.date-field[data-date-field]').forEach(function(field){
+    updateDateDisplay(field.dataset.dateField);
+  });
+}
+function dateWheelItems(col){ return col.querySelectorAll('.date-wheel-item'); }
+function markDateWheelActive(col, idx){
+  const items = dateWheelItems(col);
+  for(let i = 0; i < items.length; i++) items[i].classList.toggle('active', i === idx);
+}
+function updateDatePickerPreview(){
+  const el = document.getElementById('datePickerPreview');
+  if(el) el.textContent = `${datePickerState.year}年${datePickerState.month}月${datePickerState.day}日`;
+}
+function buildDateWheelDays(){
+  const days = lastDayOfMonth(datePickerState.year, datePickerState.month);
+  if(datePickerState.day > days) datePickerState.day = days;
+  const col = document.getElementById('wheelDay');
+  if(!col) return;
+  let html = '';
+  for(let d = 1; d <= days; d++){
+    html += `<div class="date-wheel-item" data-value="${d}">${d}日</div>`;
+  }
+  col.innerHTML = html;
+  datePickerState.syncing = true;
+  requestAnimationFrame(function(){
+    col.scrollTop = (datePickerState.day - 1) * DATE_WHEEL_ITEM_H;
+    markDateWheelActive(col, datePickerState.day - 1);
+    updateDatePickerPreview();
+    requestAnimationFrame(function(){ datePickerState.syncing = false; });
+  });
+}
+function buildDateWheel(){
+  const yearCol = document.getElementById('wheelYear');
+  const monthCol = document.getElementById('wheelMonth');
+  if(!yearCol || !monthCol) return;
+  let yh = '', mh = '';
+  for(let y = DATE_WHEEL_START_YEAR; y <= DATE_WHEEL_END_YEAR; y++){
+    yh += `<div class="date-wheel-item" data-value="${y}">${y}年</div>`;
+  }
+  for(let m = 1; m <= 12; m++){
+    mh += `<div class="date-wheel-item" data-value="${m}">${m}月</div>`;
+  }
+  yearCol.innerHTML = yh;
+  monthCol.innerHTML = mh;
+  buildDateWheelDays();
+  datePickerState.syncing = true;
+  requestAnimationFrame(function(){
+    yearCol.scrollTop = (datePickerState.year - DATE_WHEEL_START_YEAR) * DATE_WHEEL_ITEM_H;
+    monthCol.scrollTop = (datePickerState.month - 1) * DATE_WHEEL_ITEM_H;
+    markDateWheelActive(yearCol, datePickerState.year - DATE_WHEEL_START_YEAR);
+    markDateWheelActive(monthCol, datePickerState.month - 1);
+    updateDatePickerPreview();
+    requestAnimationFrame(function(){ datePickerState.syncing = false; });
+  });
+}
+function handleDateWheelScroll(col){
+  if(datePickerState.syncing) return;
+  const items = dateWheelItems(col);
+  if(!items.length) return;
+  let idx = Math.round(col.scrollTop / DATE_WHEEL_ITEM_H);
+  idx = Math.max(0, Math.min(items.length - 1, idx));
+  markDateWheelActive(col, idx);
+  const val = Number(items[idx].dataset.value);
+  const wheel = col.dataset.wheel;
+  if(wheel === 'year'){
+    if(datePickerState.year !== val){
+      datePickerState.year = val;
+      buildDateWheelDays();
+    }
+  }else if(wheel === 'month'){
+    if(datePickerState.month !== val){
+      datePickerState.month = val;
+      buildDateWheelDays();
+    }
+  }else if(wheel === 'day'){
+    if(datePickerState.day !== val) datePickerState.day = val;
+  }
+  updateDatePickerPreview();
+}
+function openDatePicker(inputId){
+  const input = document.getElementById(inputId);
+  if(!input) return;
+  const initial = input.value || todayStr();
+  const parts = initial.split('-').map(Number);
+  const now = new Date();
+  let year = parts[0] || now.getFullYear();
+  let month = parts[1] || (now.getMonth() + 1);
+  let day = parts[2] || now.getDate();
+  year = Math.max(DATE_WHEEL_START_YEAR, Math.min(DATE_WHEEL_END_YEAR, year));
+  month = Math.max(1, Math.min(12, month));
+  day = Math.max(1, Math.min(lastDayOfMonth(year, month), day));
+  datePickerState.target = inputId;
+  datePickerState.year = year;
+  datePickerState.month = month;
+  datePickerState.day = day;
+  datePickerPreviousOverflow = document.body.style.overflow;
+  const modal = document.getElementById('datePickerModal');
+  if(modal) modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  buildDateWheel();
+}
+function closeDatePicker(){
+  const modal = document.getElementById('datePickerModal');
+  if(modal) modal.hidden = true;
+  document.body.style.overflow = datePickerPreviousOverflow;
+  datePickerState.target = null;
+}
+function confirmDatePicker(){
+  const target = datePickerState.target;
+  if(!target){ closeDatePicker(); return; }
+  const days = lastDayOfMonth(datePickerState.year, datePickerState.month);
+  const day = Math.min(datePickerState.day, days);
+  const value = `${datePickerState.year}-${pad2(datePickerState.month)}-${pad2(day)}`;
+  setDateValue(target, value);
+  closeDatePicker();
+  const input = document.getElementById(target);
+  if(input) input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 const WEEK = ['周日','周一','周二','周三','周四','周五','周六'];
 function weekdayOf(dateStr){
@@ -1738,6 +2093,8 @@ const state = {
   monthCollapse: {},
   dayCollapse: {},
   editingId: null,
+  actionRecordId: null,
+  categoryChangeId: null,
   page: 'ledger',
   appName: '小胡记账',
   tombstones: {},
@@ -2613,7 +2970,7 @@ function openRecordModal(){
 
   $('#amountInput').value = '';
   $('#noteInput').value = '';
-  if(!$('#dateInput').value) $('#dateInput').value = todayStr();
+  setDateValue('dateInput', $('#dateInput').value || todayStr());
 
   renderCategorySelect();
 
@@ -2671,8 +3028,8 @@ function openExportModal(){
     end = `${state.yearFilter}-12-31`;
   }
 
-  $('#exportStart').value = start;
-  $('#exportEnd').value = end;
+  setDateValue('exportStart', start);
+  setDateValue('exportEnd', end);
   updateExportHint();
 }
 
@@ -2735,8 +3092,8 @@ function setExportQuick(kind){
     case '30d': start = addDays(todayStr(), -29); end = todayStr(); break;
     case '7d': start = addDays(todayStr(), -6); end = todayStr(); break;
   }
-  $('#exportStart').value = start;
-  $('#exportEnd').value = end;
+  setDateValue('exportStart', start);
+  setDateValue('exportEnd', end);
   updateExportHint();
 }
 
@@ -3060,34 +3417,22 @@ function renderViewRow(r){
       <div class="item-left">
         <span class="dot ${r.type}"></span>
         <div>
-          <span class="cat-name">${esc(r.category)}</span>${
+          <button type="button" class="cat-name cat-name-btn" data-cat-change="${esc(r.id)}">${esc(r.category)}</button>${
             r.note ? `<span class="note">${esc(r.note)}</span>` : ''}
         </div>
       </div>
       <div class="item-right">
-        <span class="amt ${r.type}">${r.type === 'income' ? '+' : '-'}${fmt(r.amount)}</span>
-        <button class="edit-btn" data-edit="${esc(r.id)}" title="编辑类别/金额">✎</button>
-        <button class="del" data-id="${esc(r.id)}" title="删除">✕</button>
+        <button type="button" class="amt amt-btn ${r.type}" data-amount-action="${esc(r.id)}" title="点击修改金额或删除">${r.type === 'income' ? '+' : '-'}${fmt(r.amount)}</button>
       </div>
     </div>`;
 }
 
 function renderEditRow(r){
-  const list = state.categories[r.type] || [];
-  const opts = [];
-  if(list.includes(r.category)){
-    list.forEach(c => {
-      opts.push(`<option value="${esc(c)}"${c === r.category ? ' selected' : ''}>${esc(c)}</option>`);
-    });
-  }else{
-    opts.push(`<option value="${esc(r.category)}" selected>${esc(r.category)}</option>`);
-    list.forEach(c => opts.push(`<option value="${esc(c)}">${esc(c)}</option>`));
-  }
   return `
     <div class="item editing" data-edit-id="${esc(r.id)}">
       <div class="item-left">
         <span class="dot ${r.type}"></span>
-        <select class="edit-cat" aria-label="类别">${opts.join('')}</select>
+        <span class="cat-name">${esc(r.category)}</span>
       </div>
       <div class="item-right">
         <input type="number" class="edit-amt" step="0.01" min="0.01"
@@ -3277,8 +3622,8 @@ function renderStats(){
 
   if(!state.rangeStart) state.rangeStart = todayStr().slice(0,8) + '01';
   if(!state.rangeEnd)   state.rangeEnd   = todayStr();
-  $('#rangeStart').value = state.rangeStart;
-  $('#rangeEnd').value   = state.rangeEnd;
+  setDateValue('rangeStart', state.rangeStart);
+  setDateValue('rangeEnd', state.rangeEnd);
 
   const rRecs = state.records.filter(r => r.date >= state.rangeStart && r.date <= state.rangeEnd);
   renderTotals('rangeSummary', rRecs);
@@ -3545,6 +3890,71 @@ function renderYearCompare(){
     : `<p class="empty">暂无${label}数据</p>`;
 }
 
+/* ========== 记录操作与类别更换 ========== */
+function openRecordActionModal(id){
+  const rec = state.records.find(r => r.id === id);
+  if(!rec) return;
+  state.actionRecordId = id;
+  const sign = rec.type === 'income' ? '+' : '-';
+  $('#recordActionInfo').textContent =
+    `${rec.category} · ${formatDateDisplay(rec.date)} · ${sign}${fmt(rec.amount)}`;
+  $('#recordActionModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeRecordActionModal(){
+  $('#recordActionModal').hidden = true;
+  state.actionRecordId = null;
+  document.body.style.overflow = '';
+}
+
+function deleteRecordFromAction(){
+  const rec = state.records.find(r => r.id === state.actionRecordId);
+  if(!rec){ closeRecordActionModal(); return; }
+  if(!confirm(`确定删除这条记录？\n${rec.category}  ${fmt(rec.amount)}`)) return;
+  state.tombstones[rec.id] = Date.now();
+  state.records = state.records.filter(r => r.id !== rec.id);
+  if(state.editingId === rec.id) state.editingId = null;
+  closeRecordActionModal();
+  persist();
+  renderAll();
+}
+
+function openCategoryChangeModal(id){
+  const rec = state.records.find(r => r.id === id);
+  if(!rec) return;
+  state.categoryChangeId = id;
+  $('#categoryChangeInfo').textContent =
+    `${rec.type === 'income' ? '收入' : '支出'} · 点击类别即可更换`;
+  const grid = $('#categoryChangeGrid');
+  const list = sortedCategoryItems(rec.type).map(item => item.c);
+  if(!list.includes(rec.category)) list.unshift(rec.category);
+  grid.innerHTML = list.map(c => {
+    const on = c === rec.category;
+    return `<button type="button" class="cat-option${on ? ' active' : ''}" data-change-category="${esc(c)}" role="option" aria-selected="${on ? 'true' : 'false'}">${esc(c)}</button>`;
+  }).join('');
+  $('#categoryChangeModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCategoryChangeModal(){
+  $('#categoryChangeModal').hidden = true;
+  state.categoryChangeId = null;
+  document.body.style.overflow = '';
+}
+
+function changeRecordCategory(category){
+  const rec = state.records.find(r => r.id === state.categoryChangeId);
+  if(!rec){ closeCategoryChangeModal(); return; }
+  if(category !== rec.category){
+    rec.category = category;
+    rec.updatedAt = Date.now();
+    persist();
+  }
+  closeCategoryChangeModal();
+  renderAll();
+}
+
 /* ========== 行内编辑 ========== */
 function startEdit(id){
   const rec = state.records.find(r => r.id === id);
@@ -3573,16 +3983,11 @@ function saveEdit(id){
   const row = document.querySelector(`.item[data-edit-id="${id}"]`);
   if(!row){ cancelEdit(); return; }
 
-  const catSel = row.querySelector('.edit-cat');
   const amtInp = row.querySelector('.edit-amt');
-
-  const category = catSel ? catSel.value : rec.category;
   const amount = amtInp ? parseFloat(amtInp.value) : rec.amount;
 
-  if(!category){ alert('请选择类别'); if(catSel) catSel.focus(); return; }
   if(!(amount > 0)){ alert('请输入大于 0 的金额'); if(amtInp) amtInp.focus(); return; }
 
-  rec.category = category;
   rec.amount = Math.round(amount * 100) / 100;
   rec.updatedAt = Date.now();
 
@@ -3791,9 +4196,60 @@ function bindEvents(){
     if(e.target.classList.contains('modal-backdrop')) closeCatModal();
   });
 
+  /* 记录操作弹窗 */
+  $('#btnCloseRecordActionModal').addEventListener('click', closeRecordActionModal);
+  $('#recordActionModal').addEventListener('click', e => {
+    if(e.target.classList.contains('modal-backdrop')) closeRecordActionModal();
+  });
+  $('#btnActionCancel').addEventListener('click', closeRecordActionModal);
+  $('#btnActionEdit').addEventListener('click', () => {
+    const id = state.actionRecordId;
+    closeRecordActionModal();
+    if(id) startEdit(id);
+  });
+  $('#btnActionDelete').addEventListener('click', deleteRecordFromAction);
+
+  /* 更换类别弹窗 */
+  $('#btnCloseCategoryChangeModal').addEventListener('click', closeCategoryChangeModal);
+  $('#categoryChangeModal').addEventListener('click', e => {
+    if(e.target.classList.contains('modal-backdrop')) closeCategoryChangeModal();
+  });
+  $('#categoryChangeGrid').addEventListener('click', e => {
+    const btn = e.target.closest('[data-change-category]');
+    if(btn) changeRecordCategory(btn.dataset.changeCategory);
+  });
+
+  /* 日期滑动选择弹窗 */
+  $('#btnCloseDatePickerModal').addEventListener('click', closeDatePicker);
+  $('#btnCancelDatePicker').addEventListener('click', closeDatePicker);
+  $('#btnConfirmDatePicker').addEventListener('click', confirmDatePicker);
+  $('#datePickerModal').addEventListener('click', e => {
+    if(e.target.classList.contains('modal-backdrop')) closeDatePicker();
+  });
+  document.querySelectorAll('.date-wheel-col').forEach(col => {
+    col.addEventListener('scroll', () => handleDateWheelScroll(col));
+    col.addEventListener('click', e => {
+      const item = e.target.closest('.date-wheel-item');
+      if(!item) return;
+      const items = Array.from(col.querySelectorAll('.date-wheel-item'));
+      const idx = items.indexOf(item);
+      if(idx >= 0) col.scrollTo({ top: idx * DATE_WHEEL_ITEM_H, behavior: 'smooth' });
+    });
+  });
+  document.addEventListener('click', e => {
+    const field = e.target.closest('.date-field');
+    if(field){
+      e.preventDefault();
+      openDatePicker(field.dataset.dateField);
+    }
+  });
+
   /* Esc 关闭任意弹窗 */
   document.addEventListener('keydown', e => {
     if(e.key !== 'Escape') return;
+    if(!$('#datePickerModal').hidden){ closeDatePicker(); return; }
+    if(!$('#recordActionModal').hidden){ closeRecordActionModal(); return; }
+    if(!$('#categoryChangeModal').hidden){ closeCategoryChangeModal(); return; }
     if(!$('#recordModal').hidden) closeRecordModal();
     if(!$('#exportModal').hidden) closeExportModal();
     if(!$('#catModal').hidden) closeCatModal();
@@ -4006,25 +4462,17 @@ function bindEvents(){
       return;
     }
 
-    const editBtn = e.target.closest('[data-edit]');
-    if(editBtn){ startEdit(editBtn.dataset.edit); return; }
+    const amountBtn = e.target.closest('[data-amount-action]');
+    if(amountBtn){ openRecordActionModal(amountBtn.dataset.amountAction); return; }
+
+    const catBtn = e.target.closest('[data-cat-change]');
+    if(catBtn){ openCategoryChangeModal(catBtn.dataset.catChange); return; }
 
     const saveBtn = e.target.closest('[data-save]');
     if(saveBtn){ saveEdit(saveBtn.dataset.save); return; }
 
     const cancelBtn = e.target.closest('[data-cancel]');
     if(cancelBtn){ cancelEdit(); return; }
-
-    const btn = e.target.closest('.del');
-    if(!btn) return;
-    const rec = state.records.find(r => r.id === btn.dataset.id);
-    if(!rec) return;
-    if(!confirm(`确定删除这条记录？\n${rec.category}  ${fmt(rec.amount)}`)) return;
-    state.tombstones[rec.id] = Date.now();
-    state.records = state.records.filter(r => r.id !== rec.id);
-    if(state.editingId === rec.id) state.editingId = null;
-    persist();
-    renderAll();
   });
 
   $('#list').addEventListener('keydown', e => {
@@ -4198,7 +4646,8 @@ function bindEvents(){
 
 /* ========== 启动 ========== */
 loadState();
-$('#dateInput').value = todayStr();
+setDateValue('dateInput', todayStr());
+syncDateDisplays();
 bindEvents();
 renderAll();
 ledgerSync.init();
