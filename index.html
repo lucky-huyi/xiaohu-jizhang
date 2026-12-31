@@ -2155,7 +2155,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
 /* ===== 类别对比对齐与预算页 ===== */
 .cmp-table thead th:first-child{text-align:left}
 
-.budget-mode-btn{
+.budget-mode-btn,.budget-edit-mode-btn{
   padding:8px 14px;
   border:none;
   border-radius:10px;
@@ -2168,7 +2168,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
   min-height:38px;
   transition:background .18s, color .18s, box-shadow .18s;
 }
-.budget-mode-btn.active{
+.budget-mode-btn.active,.budget-edit-mode-btn.active{
   background:#FFFDF8;
   color:var(--mi-orange-3);
   font-weight:700;
@@ -2258,11 +2258,69 @@ body.hide-income [data-export-type="income"]{display:none!important}
 .budget-item-figures{margin-bottom:7px}
 .budget-item-meta{margin-top:6px;font-size:11px;color:#9B9082}
 
+#btnOpenBudgetAdjust::before{content:"预";color:#866247}
+.budget-edit-switch{margin-bottom:14px}
+.budget-edit-summary{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  margin-bottom:10px;
+  padding:10px 12px;
+  border:1px solid #E6DDD0;
+  border-radius:12px;
+  background:#F8F2E9;
+  font-size:13px;
+  color:#7D6D5D;
+}
+.budget-edit-summary strong{
+  font-size:18px;
+  color:#2B251F;
+  font-variant-numeric:tabular-nums;
+}
+.budget-edit-list{display:flex;flex-direction:column;margin-bottom:6px}
+.budget-edit-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 0;
+  border-bottom:1px solid #F0E8DC;
+}
+.budget-edit-row:last-child{border-bottom:none}
+.budget-edit-name{font-size:14px;font-weight:600;color:#3B3229}
+.budget-edit-input{display:flex;align-items:center;gap:4px;flex:none}
+.budget-edit-input span{font-size:13px;color:#8F8374}
+.budget-edit-input input{
+  width:120px;
+  min-height:40px;
+  padding:8px 10px;
+  border-radius:10px;
+  text-align:right;
+  font-size:14px;
+  background-color:#FBF7F0;
+}
+#budgetAdjustForm .name-actions{
+  position:sticky;
+  bottom:-22px;
+  z-index:3;
+  margin:0 -22px -22px;
+  padding:12px 22px 22px;
+  border-top:1px solid #EEE4D6;
+  background:var(--mi-card);
+}
+
 @media (max-width: 600px){
   .budget-total{padding:14px;border-radius:14px}
   .budget-total-value{font-size:26px}
   .budget-item{padding:11px 0}
   .budget-item-figures,.budget-item-meta{font-size:11px}
+  .budget-edit-input input{width:112px}
+  #budgetAdjustForm .name-actions{
+    bottom:calc(-22px - env(safe-area-inset-bottom, 0px));
+    margin:0 -16px calc(-22px - env(safe-area-inset-bottom, 0px));
+    padding:12px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
 }
 </style>
 </head>
@@ -2455,6 +2513,14 @@ body.hide-income [data-export-type="income"]{display:none!important}
           <div class="setting-info">
             <div class="setting-title">类别管理</div>
             <div class="setting-desc">添加或删除收入、支出类别</div>
+          </div>
+          <span class="setting-arrow">›</span>
+        </button>
+
+        <button class="setting-item" id="btnOpenBudgetAdjust" type="button">
+          <div class="setting-info">
+            <div class="setting-title">预算调整</div>
+            <div class="setting-desc" id="budgetAdjustDesc">调整每月和全年的分类预算</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2673,6 +2739,34 @@ body.hide-income [data-export-type="income"]{display:none!important}
       <div class="name-actions">
         <button type="button" class="btn" id="btnCancelIncomePassword">取消</button>
         <button type="submit" class="btn primary" id="btnSubmitIncomePassword">确定</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= 预算调整弹窗 ================= -->
+<div class="modal" id="budgetAdjustModal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="budgetAdjustTitle">
+    <div class="modal-head">
+      <h2 id="budgetAdjustTitle">预算调整</h2>
+      <button type="button" class="modal-close" id="btnCloseBudgetAdjust" aria-label="关闭">✕</button>
+    </div>
+    <p class="password-intro">每月预算用于当前累计预算和自然月预算；每年预算用于自然年预算。两项分别保存，互不影响。</p>
+    <div class="type-switch budget-edit-switch">
+      <button class="budget-edit-mode-btn active" data-budget-edit-mode="month" type="button">每月预算</button>
+      <button class="budget-edit-mode-btn" data-budget-edit-mode="year" type="button">每年预算</button>
+    </div>
+    <div class="budget-edit-summary">
+      <span id="budgetEditModeLabel">每月预算合计</span>
+      <strong id="budgetEditTotal">¥0.00</strong>
+    </div>
+    <form id="budgetAdjustForm">
+      <div class="budget-edit-list" id="budgetEditList"></div>
+      <p class="password-error" id="budgetEditError" role="alert" hidden></p>
+      <div class="name-actions">
+        <button type="button" class="btn" id="btnCancelBudgetAdjust">取消</button>
+        <button type="submit" class="btn primary" id="btnSaveBudgetAdjust">保存预算</button>
       </div>
     </form>
   </div>
@@ -3001,8 +3095,13 @@ const BUDGET_ITEMS = [
   { name: '医疗', monthly: 50 },
   { name: '彩票', monthly: 50 }
 ];
-const BUDGET_MONTHLY_TOTAL = BUDGET_ITEMS.reduce((sum, item) => sum + item.monthly, 0);
-const BUDGET_ANNUAL_TOTAL = BUDGET_MONTHLY_TOTAL * 12;
+const DEFAULT_BUDGET_MONTHLY = Object.fromEntries(
+  BUDGET_ITEMS.map(item => [item.name, item.monthly]));
+const DEFAULT_BUDGET_ANNUAL = Object.fromEntries(
+  BUDGET_ITEMS.map(item => [item.name, item.monthly * 12]));
+const DEFAULT_BUDGET_MONTHLY_TOTAL = BUDGET_ITEMS.reduce((sum, item) => sum + item.monthly, 0);
+const DEFAULT_BUDGET_ANNUAL_TOTAL = DEFAULT_BUDGET_MONTHLY_TOTAL * 12;
+const BUDGET_STORAGE_KEY = 'ledger.budget.v1';
 
 const PIE_COLORS = ['#B4512A','#C98A58','#C9A84B','#7B9A6C','#4F827C','#6A83A2',
   '#9A7184','#B6756F','#A28A63','#8C9A75','#CB8C67','#7D909B','#92745A','#BBA77A'];
@@ -3021,6 +3120,9 @@ const state = {
   categoryChangeId: null,
   page: 'ledger',
   budgetMode: 'year',
+  budgetMonthly: Object.assign({}, DEFAULT_BUDGET_MONTHLY),
+  budgetAnnual: Object.assign({}, DEFAULT_BUDGET_ANNUAL),
+  budgetUpdatedAt: 0,
   appName: '小胡记账',
   tombstones: {},
   categoriesUpdatedAt: 0,
@@ -3049,6 +3151,8 @@ let ymPickerYear = 'all';
 let ymPickerMonth = 'all';
 let ymPickerPreviousOverflow = '';
 let incomePasswordMode = 'toggle';
+let budgetDraft = null;
+let budgetEditMode = 'month';
 
 function categoriesForCurrentSchema(current){
   const out = { income: [], expense: [] };
@@ -3133,6 +3237,16 @@ function loadState(){
     state.incomePasswordSalt = '';
     state.hideIncome = false;
     state.incomePrivacyUpdatedAt = 0;
+  }
+  try{
+    const b = JSON.parse(localStorage.getItem(BUDGET_STORAGE_KEY) || 'null');
+    state.budgetMonthly = normalizeBudgetMap(b && b.monthly, DEFAULT_BUDGET_MONTHLY);
+    state.budgetAnnual = normalizeBudgetMap(b && b.annual, DEFAULT_BUDGET_ANNUAL);
+    state.budgetUpdatedAt = Number(b && b.updatedAt) || 0;
+  }catch(e){
+    state.budgetMonthly = Object.assign({}, DEFAULT_BUDGET_MONTHLY);
+    state.budgetAnnual = Object.assign({}, DEFAULT_BUDGET_ANNUAL);
+    state.budgetUpdatedAt = 0;
   }
 }
 
@@ -3254,6 +3368,52 @@ function applyIncomePrivacyUI(){
   document.body.classList.toggle('hide-income', state.hideIncome);
   renderIncomePrivacySettings();
   syncExportTypeUI();
+}
+
+function normalizeBudgetMap(raw, defaults){
+  const out = {};
+  for(const item of BUDGET_ITEMS){
+    const value = raw && raw[item.name];
+    const n = Number(value);
+    out[item.name] = (value !== null && value !== '' && Number.isFinite(n) && n >= 0)
+      ? roundBudgetAmount(n)
+      : defaults[item.name];
+  }
+  return out;
+}
+
+function budgetMapTotal(map){
+  return roundBudgetAmount(BUDGET_ITEMS.reduce(
+    (sum, item) => sum + (Number(map[item.name]) || 0), 0));
+}
+
+function writeBudgetConfigLocal(){
+  try{
+    localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify({
+      monthly: state.budgetMonthly,
+      annual: state.budgetAnnual,
+      updatedAt: Number(state.budgetUpdatedAt) || 0
+    }));
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function renderBudgetSettingSummary(){
+  const desc = $('#budgetAdjustDesc');
+  if(!desc) return;
+  desc.textContent = `每月 ${fmt(budgetMapTotal(state.budgetMonthly))} · 全年 ${fmt(budgetMapTotal(state.budgetAnnual))}`;
+}
+
+function saveBudgetConfig(){
+  state.budgetUpdatedAt = Math.max(Date.now(), (Number(state.budgetUpdatedAt) || 0) + 1);
+  if(!writeBudgetConfigLocal()){
+    alert('无法保存预算设置，请检查浏览器存储权限');
+  }
+  renderBudgetSettingSummary();
+  if(state.page === 'budget') renderBudget();
+  ledgerSync.schedulePush();
 }
 
 function setIncomeHidden(hidden){
@@ -3457,6 +3617,104 @@ async function submitIncomePasswordForm(e){
   }
 }
 
+/* ========== 预算调整弹窗 ========== */
+function setBudgetEditError(message){
+  const el = $('#budgetEditError');
+  if(!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+  if(message){
+    try{ el.scrollIntoView({ block: 'center' }); }catch(e){}
+  }
+}
+
+function closeBudgetAdjustModal(){
+  $('#budgetAdjustModal').hidden = true;
+  budgetDraft = null;
+  setBudgetEditError('');
+  document.body.style.overflow = '';
+}
+
+function updateBudgetEditTotal(){
+  if(!budgetDraft) return;
+  const map = budgetDraft[budgetEditMode];
+  const sum = BUDGET_ITEMS.reduce((total, item) => {
+    const value = map[item.name];
+    return total + (Number.isFinite(value) ? value : 0);
+  }, 0);
+  $('#budgetEditModeLabel').textContent = budgetEditMode === 'month' ? '每月预算合计' : '每年预算合计';
+  $('#budgetEditTotal').textContent = fmt(roundBudgetAmount(sum));
+}
+
+function renderBudgetEditView(){
+  if(!budgetDraft) return;
+  document.querySelectorAll('.budget-edit-mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.budgetEditMode === budgetEditMode);
+  });
+  const map = budgetDraft[budgetEditMode];
+  $('#budgetEditList').innerHTML = BUDGET_ITEMS.map(item => {
+    const value = map[item.name];
+    const text = Number.isFinite(value) ? value : '';
+    return `<div class="budget-edit-row">
+      <span class="budget-edit-name">${esc(item.name)}</span>
+      <span class="budget-edit-input">
+        <span>¥</span>
+        <input type="number" min="0" step="0.01" inputmode="decimal"
+          data-budget-edit-category="${esc(item.name)}"
+          aria-label="${esc(item.name)}预算"
+          value="${text}">
+      </span>
+    </div>`;
+  }).join('');
+  updateBudgetEditTotal();
+}
+
+function openBudgetAdjustModal(){
+  budgetEditMode = 'month';
+  budgetDraft = {
+    month: normalizeBudgetMap(state.budgetMonthly, DEFAULT_BUDGET_MONTHLY),
+    year: normalizeBudgetMap(state.budgetAnnual, DEFAULT_BUDGET_ANNUAL)
+  };
+  setBudgetEditError('');
+  $('#budgetAdjustModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderBudgetEditView();
+}
+
+function submitBudgetAdjustForm(e){
+  e.preventDefault();
+  setBudgetEditError('');
+  if(!budgetDraft) return;
+  const modes = [budgetEditMode, budgetEditMode === 'month' ? 'year' : 'month'];
+  for(const mode of modes){
+    for(const item of BUDGET_ITEMS){
+      const value = budgetDraft[mode][item.name];
+      if(!Number.isFinite(value)){
+        budgetEditMode = mode;
+        renderBudgetEditView();
+        setBudgetEditError(`请填写${mode === 'month' ? '每月' : '每年'}「${item.name}」预算金额`);
+        return;
+      }
+      if(value < 0){
+        budgetEditMode = mode;
+        renderBudgetEditView();
+        setBudgetEditError(`${mode === 'month' ? '每月' : '每年'}预算金额不能为负数`);
+        return;
+      }
+    }
+  }
+  const monthly = {};
+  const annual = {};
+  for(const item of BUDGET_ITEMS){
+    monthly[item.name] = roundBudgetAmount(budgetDraft.month[item.name]);
+    annual[item.name] = roundBudgetAmount(budgetDraft.year[item.name]);
+  }
+  state.budgetMonthly = monthly;
+  state.budgetAnnual = annual;
+  saveBudgetConfig();
+  closeBudgetAdjustModal();
+}
+
 /* ========== 多设备同步：端到端加密 + 公共 MQTT 中转 ========== */
 const SYNC_STORAGE_KEY = 'ledger.sync.v1';
 const SYNC_COOKIE = 'xhjz_sync_v1';
@@ -3619,6 +3877,14 @@ const ledgerSync = (function(){
       updatedAt: hasPassword ? (Number(p.updatedAt) || 0) : 0
     };
   }
+  function normalizeBudgetConfig(p){
+    const src = p && typeof p === 'object' ? p : {};
+    return {
+      monthly: normalizeBudgetMap(src.monthly, DEFAULT_BUDGET_MONTHLY),
+      annual: normalizeBudgetMap(src.annual, DEFAULT_BUDGET_ANNUAL),
+      updatedAt: Number(src.updatedAt) || 0
+    };
+  }
   function normalizeRecord(r){
     if(!isValidRecord(r) || typeof r.id !== 'string' || !r.id) return null;
     return {
@@ -3649,7 +3915,8 @@ const ledgerSync = (function(){
       categoriesUpdatedAt: Number(p.categoriesUpdatedAt) || 0,
       appName: typeof p.appName === 'string' ? p.appName : '小胡记账',
       appNameUpdatedAt: Number(p.appNameUpdatedAt) || 0,
-      incomePrivacy: normalizeIncomePrivacy(p.incomePrivacy)
+      incomePrivacy: normalizeIncomePrivacy(p.incomePrivacy),
+      budget: normalizeBudgetConfig(p.budget)
     };
   }
   function localPayload(){
@@ -3669,6 +3936,11 @@ const ledgerSync = (function(){
         hash: state.incomePasswordHash || '',
         salt: state.incomePasswordSalt || '',
         updatedAt: Number(state.incomePrivacyUpdatedAt) || 0
+      },
+      budget: {
+        monthly: normalizeBudgetMap(state.budgetMonthly, DEFAULT_BUDGET_MONTHLY),
+        annual: normalizeBudgetMap(state.budgetAnnual, DEFAULT_BUDGET_ANNUAL),
+        updatedAt: Number(state.budgetUpdatedAt) || 0
       }
     };
   }
@@ -3685,7 +3957,8 @@ const ledgerSync = (function(){
     return JSON.stringify([records, tombstones, categories,
       p.categoriesUpdatedAt, p.appName, p.appNameUpdatedAt,
       p.incomePrivacy.hidden, p.incomePrivacy.hash,
-      p.incomePrivacy.salt, p.incomePrivacy.updatedAt]);
+      p.incomePrivacy.salt, p.incomePrivacy.updatedAt,
+      p.budget.monthly, p.budget.annual, p.budget.updatedAt]);
   }
   function recordTieKey(r){
     return JSON.stringify([r.type, r.category, r.amount, r.date, r.note || '']);
@@ -3753,6 +4026,14 @@ const ledgerSync = (function(){
       ]);
       if(remoteKey > localKey) incomePrivacy = r.incomePrivacy;
     }
+    let budget = local.budget;
+    if(r.budget.updatedAt > budget.updatedAt){
+      budget = r.budget;
+    }else if(r.budget.updatedAt === budget.updatedAt && r.budget.updatedAt > 0){
+      const localKey = JSON.stringify([budget.monthly, budget.annual]);
+      const remoteKey = JSON.stringify([r.budget.monthly, r.budget.annual]);
+      if(remoteKey > localKey) budget = r.budget;
+    }
 
     const cutoff = Date.now() - 90 * 24 * 3600 * 1000;
     Object.keys(tombstones).forEach(function(id){
@@ -3769,6 +4050,9 @@ const ledgerSync = (function(){
     state.incomePasswordSalt = incomePrivacy.salt;
     state.incomePrivacyUpdatedAt = incomePrivacy.updatedAt;
     state.hideIncome = !!(incomePrivacy.hidden && incomePrivacy.hash && incomePrivacy.salt);
+    state.budgetMonthly = budget.monthly;
+    state.budgetAnnual = budget.annual;
+    state.budgetUpdatedAt = budget.updatedAt;
 
     const after = digest(localPayload());
     return { changed: before !== after };
@@ -4050,6 +4334,8 @@ const ledgerSync = (function(){
       saveLocalState();
       writeIncomePrivacyLocal();
       applyIncomePrivacyUI();
+      writeBudgetConfigLocal();
+      renderBudgetSettingSummary();
       renderAll();
     }
     const after = digest(localPayload());
@@ -5486,8 +5772,8 @@ function getBudgetSnapshot(date){
     state.records.filter(r => r.type === 'expense' && r.date.slice(0,4) === year));
   const monthUsage = budgetUsageByCategory(
     state.records.filter(r => r.type === 'expense' && r.date.slice(0,7) === `${year}-${month}`));
-  const buildItems = (factor, usage) => BUDGET_ITEMS.map(item => {
-    const budget = roundBudgetAmount(item.monthly * factor);
+  const buildItems = (budgetMap, factor, usage) => BUDGET_ITEMS.map(item => {
+    const budget = roundBudgetAmount((Number(budgetMap[item.name]) || 0) * factor);
     return {
       name: item.name,
       budget,
@@ -5498,9 +5784,9 @@ function getBudgetSnapshot(date){
     year,
     month,
     monthsElapsed,
-    currentItems: buildItems(monthsElapsed, yearUsage),
-    yearItems: buildItems(12, yearUsage),
-    monthItems: buildItems(1, monthUsage)
+    currentItems: buildItems(state.budgetMonthly, monthsElapsed, yearUsage),
+    yearItems: buildItems(state.budgetAnnual, 1, yearUsage),
+    monthItems: buildItems(state.budgetMonthly, 1, monthUsage)
   };
 }
 
@@ -5560,7 +5846,8 @@ function budgetItemHtml(item){
 
 function renderBudget(){
   const snap = getBudgetSnapshot(new Date());
-  const currentTotalBudget = roundBudgetAmount(BUDGET_MONTHLY_TOTAL * snap.monthsElapsed);
+  const currentTotalBudget = roundBudgetAmount(
+    snap.currentItems.reduce((sum, item) => sum + item.budget, 0));
   const currentTotalUsed = roundBudgetAmount(
     snap.currentItems.reduce((sum, item) => sum + item.used, 0));
   $('#budgetCurrentNote').textContent =
@@ -5575,7 +5862,8 @@ function renderBudget(){
     btn.classList.toggle('active', btn.dataset.budgetMode === mode);
   });
   const items = mode === 'year' ? snap.yearItems : snap.monthItems;
-  const totalBudget = mode === 'year' ? BUDGET_ANNUAL_TOTAL : BUDGET_MONTHLY_TOTAL;
+  const totalBudget = roundBudgetAmount(
+    items.reduce((sum, item) => sum + item.budget, 0));
   const totalUsed = roundBudgetAmount(items.reduce((sum, item) => sum + item.used, 0));
   $('#budgetPeriodNote').textContent = mode === 'year'
     ? `自然年预算：按全年类别预算统计，已使用金额为 ${snap.year} 年自然年对应预算类别支出。`
@@ -5934,6 +6222,7 @@ function bindEvents(){
   document.addEventListener('keydown', e => {
     if(e.key !== 'Escape') return;
     if(!$('#ymPickerModal').hidden){ closeYmPicker(); return; }
+    if(!$('#budgetAdjustModal').hidden){ closeBudgetAdjustModal(); return; }
     if(!$('#incomePasswordModal').hidden){ closeIncomePasswordModal(); return; }
     if(!$('#datePickerModal').hidden){ closeDatePicker(); return; }
     if(!$('#recordActionModal').hidden){ closeRecordActionModal(); return; }
@@ -5977,6 +6266,29 @@ function bindEvents(){
   $('#btnLeaveSync').addEventListener('click', ledgerSync.leave);
 
   $('#btnOpenCatModal').addEventListener('click', openCatModal);
+  $('#btnOpenBudgetAdjust').addEventListener('click', openBudgetAdjustModal);
+  $('#btnCloseBudgetAdjust').addEventListener('click', closeBudgetAdjustModal);
+  $('#btnCancelBudgetAdjust').addEventListener('click', closeBudgetAdjustModal);
+  $('#budgetAdjustModal').addEventListener('click', e => {
+    if(e.target.classList.contains('modal-backdrop')) closeBudgetAdjustModal();
+  });
+  $('#budgetAdjustForm').addEventListener('submit', submitBudgetAdjustForm);
+  document.querySelectorAll('.budget-edit-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      budgetEditMode = btn.dataset.budgetEditMode;
+      setBudgetEditError('');
+      renderBudgetEditView();
+    });
+  });
+  $('#budgetEditList').addEventListener('input', e => {
+    const input = e.target.closest('[data-budget-edit-category]');
+    if(!input || !budgetDraft) return;
+    const raw = input.value.trim();
+    const value = raw === '' ? NaN : Number(raw);
+    budgetDraft[budgetEditMode][input.dataset.budgetEditCategory] = value;
+    setBudgetEditError('');
+    updateBudgetEditTotal();
+  });
   $('#btnOpenExport').addEventListener('click', openExportModal);
   $('#btnImportExcel').addEventListener('click', () => {
     ensureXlsx().catch(function(){});
@@ -6310,6 +6622,7 @@ loadState();
 setDateValue('dateInput', todayStr());
 syncDateDisplays();
 applyIncomePrivacyUI();
+renderBudgetSettingSummary();
 bindEvents();
 renderAll();
 ledgerSync.init();
