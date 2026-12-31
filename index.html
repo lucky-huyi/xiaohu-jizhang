@@ -187,7 +187,7 @@ input[type=text],input[type=number],input[type=date],select{
   padding:11px 13px;
   border:1px solid #ECEEF2;
   border-radius:14px;
-  background:#F9FAFB;
+  background-color:#F9FAFB;
   color:#1F2329;
   outline:none;
   font:inherit;
@@ -196,7 +196,7 @@ input[type=text],input[type=number],input[type=date],select{
 }
 input:focus,select:focus{
   border-color:var(--mi-orange-2);
-  background:#fff;
+  background-color:#fff;
   box-shadow:0 0 0 4px rgba(255,105,0,.12);
 }
 ::placeholder{color:#B4B8BF}
@@ -1053,9 +1053,9 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
   .panel h2::before{height:15px}
   .panel-head{gap:8px;margin-bottom:12px}
   .panel-tools .btn.small{padding:7px 12px;font-size:12px}
-  #page-stats .panel:first-child .cmp-tools{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:8px}
-  #page-stats .panel:first-child .cmp-tools select{width:100%!important;min-width:0;min-height:42px;font-size:14px;padding:8px 30px 8px 12px}
-  #page-stats .panel:first-child .cmp-tools .btn.small{grid-column:1 / -1;min-height:40px}
+  #page-stats .panel:first-child .cmp-tools{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+  #page-stats .panel:first-child .cmp-tools .ym-button{width:auto;flex:0 0 auto}
+  #page-stats .panel:first-child .cmp-tools .btn.small{flex:0 0 auto;min-height:40px;padding:8px 12px;font-size:12px}
 
   .ledger-toolbar{padding:10px;gap:8px;border-radius:20px;margin-bottom:14px}
   .ledger-toolbar select, .ledger-toolbar .btn{min-height:40px;font-size:14px}
@@ -1459,6 +1459,172 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
   .date-wheel-item.active{font-size:18px}
 }
 
+/* ===== 年月合并按钮与选择弹窗 ===== */
+.ledger-overview{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-bottom:18px;
+  padding:22px 24px;
+  border:none;
+  border-radius:22px;
+  background:linear-gradient(135deg,#FF8A1F 0%,#FF6800 52%,#F25400 100%);
+  box-shadow:0 14px 30px rgba(255,94,0,.26);
+}
+.ledger-overview::before{
+  content:"";
+  position:absolute;
+  right:-36px;
+  top:-52px;
+  width:176px;
+  height:176px;
+  border-radius:50%;
+  background:rgba(255,255,255,.14);
+  pointer-events:none;
+}
+.ledger-overview::after{
+  content:"";
+  position:absolute;
+  right:56px;
+  bottom:-84px;
+  width:140px;
+  height:140px;
+  border-radius:50%;
+  background:rgba(255,255,255,.10);
+  pointer-events:none;
+}
+.ledger-overview > *{position:relative;z-index:1}
+
+.ym-button{
+  appearance:none;
+  -webkit-appearance:none;
+  display:inline-flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:2px;
+  min-width:92px;
+  min-height:54px;
+  padding:8px 14px;
+  border:1px solid #ECEEF2;
+  border-radius:16px;
+  background:#F7F8FA;
+  color:#1A1C20;
+  font-family:inherit;
+  text-align:left;
+  line-height:1.12;
+  cursor:pointer;
+  transition:background .18s, border-color .18s, transform .18s, box-shadow .18s;
+}
+.ym-button:hover{background:#FFF5EC;border-color:#FFE0C7}
+.ym-button:active{transform:scale(.98)}
+.ym-button:focus-visible{outline:none;border-color:var(--mi-orange-2);box-shadow:0 0 0 4px rgba(255,105,0,.12)}
+.ym-year{
+  display:block;
+  font-size:12px;
+  font-weight:600;
+  color:#777C84;
+  letter-spacing:.2px;
+  white-space:nowrap;
+}
+.ym-month{
+  display:block;
+  font-size:19px;
+  font-weight:800;
+  color:#1A1C20;
+  letter-spacing:.2px;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+
+.ledger-overview .ym-button{
+  flex:none;
+  min-width:88px;
+  padding:9px 12px;
+  background:rgba(255,255,255,.16);
+  border-color:rgba(255,255,255,.24);
+  box-shadow:none;
+}
+.ledger-overview .ym-button:hover{background:rgba(255,255,255,.25);border-color:rgba(255,255,255,.36)}
+.ledger-overview .ym-button:focus-visible{border-color:rgba(255,255,255,.8);box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+.ledger-overview .ym-year{color:rgba(255,255,255,.86)}
+.ledger-overview .ym-month{color:#fff}
+.ledger-overview-divider{
+  flex:none;
+  width:1px;
+  height:48px;
+  border-radius:1px;
+  background:rgba(255,255,255,.4);
+}
+.ledger-expense{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+.ledger-expense .label{
+  font-size:13px;
+  font-weight:600;
+  color:rgba(255,255,255,.88);
+  line-height:1.2;
+}
+.ledger-expense .value,
+.ledger-expense .value.expense,
+.ledger-expense .value.income{
+  color:#fff;
+  font-size:clamp(24px,7.2vw,32px);
+  font-weight:800;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.2px;
+  text-shadow:0 1px 2px rgba(0,0,0,.06);
+  white-space:nowrap;
+}
+
+.ym-picker-fields{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin-bottom:16px;
+}
+.ym-picker-field{display:block;margin:0}
+.ym-picker-field .field-label{display:block;margin:0 0 7px;font-size:13px;color:#767B83;font-weight:500}
+.ym-picker-field select{
+  width:100%;
+  min-height:48px;
+  padding:11px 34px 11px 13px;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:600;
+  color:#1F2329;
+  background-color:#F9FAFB;
+}
+
+@media (max-width: 600px) {
+  .ledger-overview{padding:18px;gap:12px;margin-bottom:16px}
+  .ledger-overview .ym-button{min-width:86px;padding:8px 11px;border-radius:15px}
+  .ledger-overview .ym-month{font-size:18px}
+  .ledger-overview-divider{height:44px}
+  .ledger-expense{gap:4px}
+  .ledger-expense .label{font-size:12px}
+  .ledger-expense .value,
+  .ledger-expense .value.expense,
+  .ledger-expense .value.income{font-size:clamp(23px,7.4vw,29px)}
+}
+
+@media (max-width: 380px) {
+  .ledger-overview{padding:16px 14px;gap:10px}
+  .ledger-overview .ym-button{min-width:80px;padding:7px 10px}
+  .ledger-overview .ym-year{font-size:11px}
+  .ledger-overview .ym-month{font-size:17px}
+  .ledger-expense .value,
+  .ledger-expense .value.expense,
+  .ledger-expense .value.income{font-size:22px}
+}
+
 </style>
 </head>
 <body>
@@ -1470,14 +1636,16 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
 
   <!-- ================= 记账页 ================= -->
   <section class="page" id="page-ledger">
-    <div class="ledger-toolbar">
-      <select id="yearFilter" style="width:auto"></select>
-      <select id="monthFilter" style="width:auto"></select>
-      <button class="btn small" id="btnToggleAmounts" type="button">隐藏金额</button>
-    </div>
-
-    <section class="summary">
-      <div class="card"><span class="label">支出</span><span class="value expense" id="sumExpense">¥0.00</span></div>
+    <section class="ledger-overview">
+      <button type="button" class="ym-button ledger-ym-button" id="btnLedgerYm" aria-label="选择年份和月份">
+        <span class="ym-year" id="ledgerYmYear">2026年</span>
+        <span class="ym-month" id="ledgerYmMonth">12月</span>
+      </button>
+      <span class="ledger-overview-divider" aria-hidden="true"></span>
+      <div class="ledger-expense">
+        <span class="label">支出</span>
+        <span class="value expense" id="sumExpense">¥0.00</span>
+      </div>
     </section>
 
     <main class="panel">
@@ -1498,8 +1666,10 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
       <div class="panel-head">
         <h2 id="statTitle">按自然年统计</h2>
         <div class="cmp-tools">
-          <select id="statYear" style="width:auto"></select>
-          <select id="statMonth" style="width:auto"></select>
+          <button type="button" class="ym-button" id="btnStatsYm" aria-label="选择年份和月份">
+            <span class="ym-year" id="statsYmYear">2026年</span>
+            <span class="ym-month" id="statsYmMonth">全年</span>
+          </button>
           <button class="btn small" id="btnToggleStatsAmounts" type="button">隐藏金额</button>
         </div>
       </div>
@@ -1885,6 +2055,31 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
   </div>
 </div>
 
+<!-- ================= 年月选择弹窗 ================= -->
+<div class="modal" id="ymPickerModal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="ymPickerTitle">
+    <div class="modal-head">
+      <h2 id="ymPickerTitle">选择年月</h2>
+      <button type="button" class="modal-close" id="btnCloseYmPicker" aria-label="关闭">✕</button>
+    </div>
+    <div class="ym-picker-fields">
+      <label class="ym-picker-field">
+        <span class="field-label">年份</span>
+        <select id="ymYearSelect"></select>
+      </label>
+      <label class="ym-picker-field">
+        <span class="field-label">月份</span>
+        <select id="ymMonthSelect"></select>
+      </label>
+    </div>
+    <div class="export-actions">
+      <button type="button" class="btn" id="btnCancelYmPicker">取消</button>
+      <button type="button" class="btn primary" id="btnConfirmYmPicker">确定</button>
+    </div>
+  </div>
+</div>
+
 <!-- 隐藏的 Excel 文件选择器（导入用） -->
 <input type="file" id="fileImportExcel" accept=".xlsx,.xls" hidden>
 
@@ -2100,7 +2295,6 @@ const state = {
   tombstones: {},
   categoriesUpdatedAt: 0,
   appNameUpdatedAt: 0,
-  hideLedgerAmounts: false,
   statYear: null,
   statMonth: 'all',
   mbarShow: { income: true, expense: true },
@@ -2116,6 +2310,11 @@ const state = {
   pieYear: null,
   pieMonth: null
 };
+
+let ymPickerTarget = null;
+let ymPickerYear = 'all';
+let ymPickerMonth = 'all';
+let ymPickerPreviousOverflow = '';
 
 function loadState(){
   try{
@@ -3228,38 +3427,151 @@ function renderLedger(){
   renderList();
 }
 
-function renderYearOptions(){
+function ledgerYearList(){
   const years = new Set(state.records.map(r => r.date.slice(0,4)));
   years.add(String(new Date().getFullYear()));
-  const sorted = [...years].sort().reverse();
-  if(state.yearFilter !== 'all' && !sorted.includes(state.yearFilter)){
-    state.yearFilter = 'all';
-  }
-  const sel = $('#yearFilter');
-  sel.innerHTML = '<option value="all">全部年份</option>' +
-    sorted.map(y => `<option value="${y}">${y}年</option>`).join('');
-  sel.value = state.yearFilter;
+  return [...years].sort().reverse();
 }
 
-function renderMonthOptions(){
+function ledgerMonthList(yearValue){
   let base = state.records;
-  if(state.yearFilter !== 'all'){
-    base = base.filter(r => r.date.slice(0,4) === state.yearFilter);
+  if(yearValue !== 'all'){
+    base = base.filter(r => r.date.slice(0,4) === yearValue);
   }
   const currentMonth = todayStr().slice(0,7);
   const currentYear = currentMonth.slice(0,4);
   const months = new Set(base.map(r => r.date.slice(0,7)));
-  if(state.yearFilter === 'all' || state.yearFilter === currentYear){
+  if(yearValue === 'all' || yearValue === currentYear){
     months.add(currentMonth);
   }
-  const sorted = [...months].sort().reverse();
-  if(state.monthFilter !== 'all' && !sorted.includes(state.monthFilter)){
-    state.monthFilter = 'all';
+  return [...months].sort().reverse();
+}
+
+function updateLedgerYmButton(){
+  const yearEl = $('#ledgerYmYear');
+  const monthEl = $('#ledgerYmMonth');
+  if(!yearEl || !monthEl) return;
+  if(state.yearFilter === 'all'){
+    yearEl.textContent = '全部年份';
+    if(state.monthFilter === 'all'){
+      monthEl.textContent = '全部时间';
+    }else{
+      const ym = state.monthFilter;
+      monthEl.textContent = `${ym.slice(0,4)}年${+ym.slice(5)}月`;
+    }
+    return;
   }
-  const sel = $('#monthFilter');
-  sel.innerHTML = '<option value="all">全部时间</option>' +
-    sorted.map(m => `<option value="${m}">${m.slice(0,4)}年${+m.slice(5)}月</option>`).join('');
-  sel.value = state.monthFilter;
+  yearEl.textContent = `${state.yearFilter}年`;
+  monthEl.textContent = state.monthFilter === 'all'
+    ? '全部时间'
+    : `${+state.monthFilter.slice(5)}月`;
+}
+
+function renderYearOptions(){
+  const years = ledgerYearList();
+  if(state.yearFilter !== 'all' && !years.includes(state.yearFilter)){
+    state.yearFilter = String(new Date().getFullYear());
+    state.monthFilter = todayStr().slice(0,7);
+  }
+  updateLedgerYmButton();
+}
+
+function renderMonthOptions(){
+  const months = ledgerMonthList(state.yearFilter);
+  if(state.monthFilter !== 'all' && !months.includes(state.monthFilter)){
+    const currentMonth = todayStr().slice(0,7);
+    state.monthFilter = (state.yearFilter === 'all' || state.yearFilter === currentMonth.slice(0,4))
+      ? currentMonth
+      : 'all';
+  }
+  updateLedgerYmButton();
+}
+
+function rebuildYmMonthOptions(){
+  const monthSel = $('#ymMonthSelect');
+  if(!monthSel) return;
+  if(ymPickerTarget === 'ledger'){
+    const months = ledgerMonthList(ymPickerYear);
+    if(ymPickerMonth !== 'all' && !months.includes(ymPickerMonth)) ymPickerMonth = 'all';
+    monthSel.innerHTML = '<option value="all">全部时间</option>' + months.map(m => {
+      const monthText = `${+m.slice(5)}月`;
+      const label = ymPickerYear === 'all' ? `${m.slice(0,4)}年${monthText}` : monthText;
+      return `<option value="${m}">${label}</option>`;
+    }).join('');
+    monthSel.value = ymPickerMonth;
+    return;
+  }
+  if(ymPickerMonth !== 'all' && !/^(0[1-9]|1[0-2])$/.test(ymPickerMonth)) ymPickerMonth = 'all';
+  monthSel.innerHTML = '<option value="all">全年</option>' +
+    Array.from({length:12}, (_,i) =>
+      `<option value="${pad2(i+1)}">${i+1}月</option>`).join('');
+  monthSel.value = ymPickerMonth;
+}
+
+function renderYmPicker(){
+  const yearSel = $('#ymYearSelect');
+  if(!yearSel) return;
+  if(ymPickerTarget === 'ledger'){
+    const years = ledgerYearList();
+    if(ymPickerYear !== 'all' && !years.includes(ymPickerYear)) ymPickerYear = 'all';
+    yearSel.innerHTML = '<option value="all">全部年份</option>' +
+      years.map(y => `<option value="${y}">${y}年</option>`).join('');
+    yearSel.value = ymPickerYear;
+  }else{
+    const years = getYears();
+    if(!years.includes(ymPickerYear)) ymPickerYear = years[0];
+    yearSel.innerHTML = years.map(y => `<option value="${y}">${y}年</option>`).join('');
+    yearSel.value = ymPickerYear;
+  }
+  rebuildYmMonthOptions();
+}
+
+function openYmPicker(target){
+  ymPickerTarget = target === 'stats' ? 'stats' : 'ledger';
+  if(ymPickerTarget === 'stats'){
+    const years = getYears();
+    if(!state.statYear || !years.includes(String(state.statYear))) state.statYear = years[0];
+    ymPickerYear = String(state.statYear);
+    ymPickerMonth = state.statMonth || 'all';
+    $('#ymPickerTitle').textContent = '选择统计年月';
+  }else{
+    ymPickerYear = state.yearFilter;
+    ymPickerMonth = state.monthFilter;
+    $('#ymPickerTitle').textContent = '选择记账年月';
+  }
+  renderYmPicker();
+  ymPickerPreviousOverflow = document.body.style.overflow;
+  $('#ymPickerModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeYmPicker(){
+  const modal = document.getElementById('ymPickerModal');
+  if(modal) modal.hidden = true;
+  document.body.style.overflow = ymPickerPreviousOverflow;
+  ymPickerTarget = null;
+}
+
+function confirmYmPicker(){
+  const target = ymPickerTarget;
+  if(!target){ closeYmPicker(); return; }
+  if(target === 'stats'){
+    const years = getYears();
+    state.statYear = years.includes(ymPickerYear) ? ymPickerYear : years[0];
+    state.statMonth = (ymPickerMonth === 'all' ||
+      /^(0[1-9]|1[0-2])$/.test(ymPickerMonth)) ? ymPickerMonth : 'all';
+    closeYmPicker();
+    renderStats();
+    return;
+  }
+  state.yearFilter = ymPickerYear;
+  const months = ledgerMonthList(ymPickerYear);
+  state.monthFilter = (ymPickerMonth !== 'all' && months.includes(ymPickerMonth))
+    ? ymPickerMonth
+    : 'all';
+  state.editingId = null;
+  closeYmPicker();
+  renderLedger();
 }
 
 function renderCategorySelect(){
@@ -3284,7 +3596,7 @@ function renderCategorySelect(){
 function renderSummary(){
   const rs = visibleRecords();
   const expense = rs.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
-  $('#sumExpense').textContent = state.hideLedgerAmounts ? '¥••••' : fmt(expense);
+  $('#sumExpense').textContent = fmt(expense);
 }
 
 /* ========== 明细：年 → 月 → 天 三级折叠 ========== */
@@ -3567,21 +3879,24 @@ function renderMonthlyTable(year){
   </table>`;
 }
 
+function updateStatsYmButton(){
+  const yearEl = $('#statsYmYear');
+  const monthEl = $('#statsYmMonth');
+  if(!yearEl || !monthEl) return;
+  yearEl.textContent = `${state.statYear}年`;
+  monthEl.textContent = state.statMonth === 'all' ? '全年' : `${+state.statMonth}月`;
+}
+
 function renderStats(){
   const years = getYears();
   if(!state.statYear || !years.includes(String(state.statYear))){
     state.statYear = years[0];
   }
-  const yearSel = $('#statYear');
-  yearSel.innerHTML = years.map(y => `<option value="${y}">${y}年</option>`).join('');
-  yearSel.value = String(state.statYear);
-
-  const monthSel = $('#statMonth');
-  monthSel.innerHTML = '<option value="all">全年</option>' +
-    Array.from({length:12}, (_,i) =>
-      `<option value="${pad2(i+1)}">${i+1}月</option>`).join('');
   if(!state.statMonth) state.statMonth = 'all';
-  monthSel.value = state.statMonth;
+  if(state.statMonth !== 'all' && !/^(0[1-9]|1[0-2])$/.test(state.statMonth)){
+    state.statMonth = 'all';
+  }
+  updateStatsYmButton();
 
   const y = String(state.statYear);
 
@@ -4166,13 +4481,6 @@ function bindEvents(){
   $('#btnAddRecord').addEventListener('click', openRecordModal);
   $('#btnCloseRecordModal').addEventListener('click', closeRecordModal);
 
-  /* 记账界面：隐藏/显示支出金额 */
-  $('#btnToggleAmounts').addEventListener('click', () => {
-    state.hideLedgerAmounts = !state.hideLedgerAmounts;
-    $('#btnToggleAmounts').textContent = state.hideLedgerAmounts ? '显示金额' : '隐藏金额';
-    renderSummary();
-  });
-
   /* 统计界面：隐藏/显示金额 */
   $('#btnToggleStatsAmounts').addEventListener('click', () => {
     state.hideStatsAmounts = !state.hideStatsAmounts;
@@ -4247,6 +4555,7 @@ function bindEvents(){
   /* Esc 关闭任意弹窗 */
   document.addEventListener('keydown', e => {
     if(e.key !== 'Escape') return;
+    if(!$('#ymPickerModal').hidden){ closeYmPicker(); return; }
     if(!$('#datePickerModal').hidden){ closeDatePicker(); return; }
     if(!$('#recordActionModal').hidden){ closeRecordActionModal(); return; }
     if(!$('#categoryChangeModal').hidden){ closeCategoryChangeModal(); return; }
@@ -4424,16 +4733,21 @@ function bindEvents(){
     });
   });
 
-  /* 记账页筛选 */
-  $('#yearFilter').addEventListener('change', e => {
-    state.yearFilter = e.target.value;
-    state.editingId = null;
-    renderLedger();
+  /* 记账与统计：年月合并选择 */
+  $('#btnLedgerYm').addEventListener('click', () => openYmPicker('ledger'));
+  $('#btnStatsYm').addEventListener('click', () => openYmPicker('stats'));
+  $('#btnCloseYmPicker').addEventListener('click', closeYmPicker);
+  $('#btnCancelYmPicker').addEventListener('click', closeYmPicker);
+  $('#btnConfirmYmPicker').addEventListener('click', confirmYmPicker);
+  $('#ymPickerModal').addEventListener('click', e => {
+    if(e.target.classList.contains('modal-backdrop')) closeYmPicker();
   });
-  $('#monthFilter').addEventListener('change', e => {
-    state.monthFilter = e.target.value;
-    state.editingId = null;
-    renderLedger();
+  $('#ymYearSelect').addEventListener('change', e => {
+    ymPickerYear = e.target.value;
+    rebuildYmMonthOptions();
+  });
+  $('#ymMonthSelect').addEventListener('change', e => {
+    ymPickerMonth = e.target.value;
   });
 
   /* 明细：折叠 / 编辑 / 保存 / 取消 / 删除 */
@@ -4503,16 +4817,6 @@ function bindEvents(){
       state.dayCollapse[r.date] = true;
     }
     renderList();
-  });
-
-  /* 统计页 */
-  $('#statYear').addEventListener('change', e => {
-    state.statYear = e.target.value;
-    renderStats();
-  });
-  $('#statMonth').addEventListener('change', e => {
-    state.statMonth = e.target.value;
-    renderStats();
   });
 
   document.querySelectorAll('.mbar-tg').forEach(btn => {
