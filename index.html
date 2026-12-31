@@ -473,6 +473,42 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
 .export-quick{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .export-hint{font-size:13px;color:#8A8F98;margin:12px 0 0;line-height:1.6}
 .export-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.export-compare-box{
+  margin-top:20px;
+  padding-top:18px;
+  border-top:1px solid #F0F1F4;
+}
+.export-compare-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:6px;
+  font-size:15px;
+  font-weight:700;
+  color:#1A1C20;
+}
+.export-compare-title::before{
+  content:"";
+  width:4px;
+  height:14px;
+  border-radius:999px;
+  background:var(--mi-gradient);
+  flex:none;
+}
+.export-compare-desc{
+  margin:0 0 12px;
+  font-size:12px;
+  line-height:1.65;
+  color:#8A8F98;
+}
+#btnExportCompare{
+  width:100%;
+  padding:12px;
+  border-radius:15px;
+  background:#FFF4EA;
+  color:var(--mi-orange);
+}
+#btnExportCompare:hover{background:#FFEAD8}
 .name-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
 .name-actions .btn{width:auto;flex:none;padding:10px 20px}
 .export-type-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
@@ -1651,10 +1687,6 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
     <main class="panel">
       <div class="panel-head">
         <h2>明细</h2>
-        <div class="panel-tools">
-          <button class="btn small" id="btnExpandAll" type="button">全部展开</button>
-          <button class="btn small" id="btnCollapseAll" type="button">全部折叠</button>
-        </div>
       </div>
       <div id="list"></div>
     </main>
@@ -1903,7 +1935,12 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
     <p class="export-hint" id="exportHint"></p>
     <div class="export-actions">
       <button type="button" class="btn" id="btnCancelExport">取消</button>
-      <button type="button" class="btn primary" id="btnConfirmExport">导出</button>
+      <button type="button" class="btn primary" id="btnConfirmExport">导出明细</button>
+    </div>
+    <div class="export-compare-box">
+      <div class="export-compare-title">每月类别对比 + 年对比</div>
+      <p class="export-compare-desc">按类别汇总全部记账记录，包含支出与收入的每月类别对比和年度对比，共 4 张工作表。</p>
+      <button type="button" class="btn" id="btnExportCompare">导出对比分析表</button>
     </div>
   </div>
 </div>
@@ -2287,6 +2324,7 @@ const state = {
   yearCollapse: {},
   monthCollapse: {},
   dayCollapse: {},
+  collapseDefaultDay: null,
   editingId: null,
   actionRecordId: null,
   categoryChangeId: null,
@@ -3342,6 +3380,182 @@ async function doExport(){
   closeExportModal();
 }
 
+/* ========== 类别对比分析导出 ========== */
+function roundCompareAmount(value){
+  return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+}
+
+function aggregateCompareData(type){
+  const monthlyByCategory = new Map();
+  const yearlyByCategory = new Map();
+  const monthTotals = new Map();
+  const yearTotals = new Map();
+  const years = new Set();
+
+  for(const r of state.records){
+    if(r.type !== type) continue;
+    const year = r.date.slice(0,4);
+    const ym = r.date.slice(0,7);
+    years.add(year);
+
+    if(!monthlyByCategory.has(r.category)) monthlyByCategory.set(r.category, new Map());
+    const byMonth = monthlyByCategory.get(r.category);
+    byMonth.set(ym, (byMonth.get(ym) || 0) + r.amount);
+
+    if(!yearlyByCategory.has(r.category)) yearlyByCategory.set(r.category, new Map());
+    const byYear = yearlyByCategory.get(r.category);
+    byYear.set(year, (byYear.get(year) || 0) + r.amount);
+
+    monthTotals.set(ym, (monthTotals.get(ym) || 0) + r.amount);
+    yearTotals.set(year, (yearTotals.get(year) || 0) + r.amount);
+  }
+
+  return {
+    monthlyByCategory,
+    yearlyByCategory,
+    monthTotals,
+    yearTotals,
+    years: [...years].sort()
+  };
+}
+
+function formatCompareAmountCells(ws, rowCount, colCount, startCol){
+  for(let r = 1; r < rowCount; r++){
+    for(let c = startCol; c < colCount; c++){
+      const addr = XLSX.utils.encode_cell({ r, c });
+      const cell = ws[addr];
+      if(cell && typeof cell.v === 'number') cell.z = '#,##0.00';
+    }
+  }
+}
+
+function buildMonthlyCompareSheet(type){
+  const data = aggregateCompareData(type);
+  const rows = [[
+    '年份', '类别',
+    ...Array.from({length:12}, (_,i) => `${i+1}月`),
+    '合计'
+  ]];
+
+  if(!data.years.length){
+    rows.push(['暂无数据']);
+  }else{
+    const categories = getCmpCatsAll(type);
+    const orderedYears = [...data.years].sort().reverse();
+    for(const year of orderedYears){
+      const yearCategories = categories.map(category => {
+        const byYear = data.yearlyByCategory.get(category);
+        return { category, total: byYear ? (byYear.get(year) || 0) : 0 };
+      }).filter(item => item.total > 0)
+        .sort((a,b) => b.total - a.total || a.category.localeCompare(b.category, 'zh-CN'));
+
+      for(const item of yearCategories){
+        const byMonth = data.monthlyByCategory.get(item.category) || new Map();
+        const values = Array.from({length:12}, (_,i) =>
+          roundCompareAmount(byMonth.get(`${year}-${pad2(i+1)}`) || 0));
+        rows.push([
+          year,
+          item.category,
+          ...values,
+          roundCompareAmount(values.reduce((s,v) => s + v, 0))
+        ]);
+      }
+
+      const monthValues = Array.from({length:12}, (_,i) =>
+        roundCompareAmount(data.monthTotals.get(`${year}-${pad2(i+1)}`) || 0));
+      rows.push([
+        year,
+        '合计',
+        ...monthValues,
+        roundCompareAmount(monthValues.reduce((s,v) => s + v, 0))
+      ]);
+    }
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [
+    { wch:8 }, { wch:16 },
+    ...Array.from({length:12}, () => ({ wch:10 })),
+    { wch:12 }
+  ];
+  formatCompareAmountCells(ws, rows.length, rows[0].length, 2);
+  return ws;
+}
+
+function buildYearCompareSheet(type){
+  const data = aggregateCompareData(type);
+  const years = data.years;
+  const rows = [[
+    '类别',
+    ...years.map(y => `${y}年`),
+    '合计'
+  ]];
+
+  if(!years.length){
+    rows.push(['暂无数据', '']);
+  }else{
+    const categories = getCmpCatsAll(type).map(category => {
+      const byYear = data.yearlyByCategory.get(category) || new Map();
+      const values = years.map(y => byYear.get(y) || 0);
+      return {
+        category,
+        values,
+        total: values.reduce((s,v) => s + v, 0)
+      };
+    }).filter(item => item.total > 0)
+      .sort((a,b) => b.total - a.total || a.category.localeCompare(b.category, 'zh-CN'));
+
+    for(const item of categories){
+      const values = item.values.map(roundCompareAmount);
+      rows.push([
+        item.category,
+        ...values,
+        roundCompareAmount(values.reduce((s,v) => s + v, 0))
+      ]);
+    }
+
+    const yearValues = years.map(y =>
+      roundCompareAmount(data.yearTotals.get(y) || 0));
+    rows.push([
+      '合计',
+      ...yearValues,
+      roundCompareAmount(yearValues.reduce((s,v) => s + v, 0))
+    ]);
+  }
+
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [
+    { wch:16 },
+    ...years.map(() => ({ wch:12 })),
+    { wch:12 }
+  ];
+  formatCompareAmountCells(ws, rows.length, rows[0].length, 1);
+  return ws;
+}
+
+function buildCompareWorkbook(){
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildMonthlyCompareSheet('expense'), '每月支出类别对比');
+  XLSX.utils.book_append_sheet(wb, buildMonthlyCompareSheet('income'), '每月收入类别对比');
+  XLSX.utils.book_append_sheet(wb, buildYearCompareSheet('expense'), '年度支出类别对比');
+  XLSX.utils.book_append_sheet(wb, buildYearCompareSheet('income'), '年度收入类别对比');
+  return wb;
+}
+
+async function doExportCompare(){
+  if(!state.records.length){
+    alert('还没有可导出的记录');
+    return;
+  }
+
+  try{ await ensureXlsx(); }
+  catch(e){ alert('Excel 组件加载失败，请检查网络后刷新页面'); return; }
+
+  const wb = buildCompareWorkbook();
+  XLSX.writeFile(wb, `记账_每月类别对比与年对比_${todayStr()}.xlsx`);
+  closeExportModal();
+}
+
 /* ========== 类别管理弹窗 ========== */
 function openCatModal(){
   const modal = $('#catModal');
@@ -3601,6 +3815,13 @@ function renderSummary(){
 
 /* ========== 明细：年 → 月 → 天 三级折叠 ========== */
 function renderList(){
+  const today = todayStr();
+  if(state.collapseDefaultDay !== today){
+    state.collapseDefaultDay = today;
+    state.yearCollapse = {};
+    state.monthCollapse = {};
+    state.dayCollapse = {};
+  }
   if(state.editingId && !state.records.some(r => r.id === state.editingId)){
     state.editingId = null;
   }
@@ -3627,24 +3848,24 @@ function renderList(){
   }
   const years = [...yearMap.keys()].sort().reverse();
 
-  const latestYear = years[0];
+  const todayVisible = rs.some(r => r.date === today);
+  const openYear = todayVisible ? today.slice(0,4) : null;
+  const openMonth = todayVisible ? today.slice(0,7) : null;
   for(const y of years){
-    if(!(y in state.yearCollapse)) state.yearCollapse[y] = (y !== latestYear);
+    if(!(y in state.yearCollapse)) state.yearCollapse[y] = (y !== openYear);
   }
   for(const y of years){
     const mm = yearMap.get(y);
     const ms = [...mm.keys()].sort().reverse();
-    const isLatestYear = (y === latestYear);
     for(const ym of ms){
       if(!(ym in state.monthCollapse)){
-        state.monthCollapse[ym] = !(isLatestYear && ym === ms[0]);
+        state.monthCollapse[ym] = (ym !== openMonth);
       }
     }
   }
   const allDates = [...new Set(rs.map(r => r.date))].sort().reverse();
-  const recent3 = new Set(allDates.slice(0, 3));
   for(const d of allDates){
-    if(!(d in state.dayCollapse)) state.dayCollapse[d] = !recent3.has(d);
+    if(!(d in state.dayCollapse)) state.dayCollapse[d] = !(todayVisible && d === today);
   }
 
   box.innerHTML = years.map(y => {
@@ -4687,6 +4908,7 @@ function bindEvents(){
     btn.addEventListener('click', () => setExportQuick(btn.dataset.exportQuick));
   });
   $('#btnConfirmExport').addEventListener('click', doExport);
+  $('#btnExportCompare').addEventListener('click', doExportCompare);
 
   /* 类别管理弹窗：添加 / 删除 */
   const catModal = $('#catModal');
@@ -4799,24 +5021,6 @@ function bindEvents(){
       e.preventDefault();
       cancelEdit();
     }
-  });
-
-  /* 全部展开 / 全部折叠 */
-  $('#btnExpandAll').addEventListener('click', () => {
-    for(const r of visibleRecords()){
-      state.yearCollapse[r.date.slice(0,4)] = false;
-      state.monthCollapse[r.date.slice(0,7)] = false;
-      state.dayCollapse[r.date] = false;
-    }
-    renderList();
-  });
-  $('#btnCollapseAll').addEventListener('click', () => {
-    for(const r of visibleRecords()){
-      state.yearCollapse[r.date.slice(0,4)] = true;
-      state.monthCollapse[r.date.slice(0,7)] = true;
-      state.dayCollapse[r.date] = true;
-    }
-    renderList();
   });
 
   document.querySelectorAll('.mbar-tg').forEach(btn => {
