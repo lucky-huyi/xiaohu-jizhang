@@ -2083,6 +2083,74 @@ form .btn,
   .ledger-overview{padding:14px 13px;gap:10px}
   .ledger-overview .ym-button{min-width:80px;padding:7px 10px}
 }
+
+/* ===== 收入隐私设置 ===== */
+#btnToggleHideIncome::before{content:"隐";color:#866247}
+#btnOpenIncomePassword::before{content:"密";color:#866247}
+.setting-switch{
+  position:relative;
+  flex:none;
+  width:44px;
+  height:26px;
+  border-radius:999px;
+  background:#DED4C5;
+  transition:background .18s;
+}
+.setting-switch i{
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#FFFDF8;
+  box-shadow:0 1px 2px rgba(60,45,28,.18);
+  transition:transform .18s;
+}
+.setting-switch.on{background:var(--mi-orange)}
+.setting-switch.on i{transform:translateX(18px)}
+
+input[type=password]{
+  width:100%;
+  padding:11px 13px;
+  border:1px solid #E5DCCF;
+  border-radius:12px;
+  background-color:#FBF7F0;
+  color:var(--mi-text);
+  outline:none;
+  font:inherit;
+  font-size:16px;
+  transition:border-color .18s, box-shadow .18s, background .18s;
+}
+input[type=password]:focus{
+  border-color:var(--mi-orange-2);
+  background-color:#FFFDF8;
+  box-shadow:0 0 0 3px rgba(180,81,42,.13);
+}
+.password-intro{
+  margin:0 0 16px;
+  font-size:13px;
+  line-height:1.7;
+  color:#817567;
+}
+.password-error{
+  margin:0 0 4px;
+  font-size:13px;
+  line-height:1.5;
+  color:var(--mi-red);
+}
+
+body.hide-income #mbarToggles .mbar-tg[data-mbar-type="income"],
+body.hide-income #page-compare .type-switch,
+body.hide-income [data-export-type="all"],
+body.hide-income [data-export-type="income"]{display:none!important}
+
+#page-stats .summary.income-hidden{grid-template-columns:1fr}
+#page-stats .summary.income-hidden .card:first-child{
+  border-color:#EAE1D4;
+  background:#FAF6EE;
+}
+#page-stats .summary.income-hidden .card:first-child .label{color:#8C8173}
 </style>
 </head>
 <body>
@@ -2124,7 +2192,6 @@ form .btn,
             <span class="ym-year" id="statsYmYear">2026年</span>
             <span class="ym-month" id="statsYmMonth">全年</span>
           </button>
-          <button class="btn small" id="btnToggleStatsAmounts" type="button">隐藏金额</button>
         </div>
       </div>
       <div class="summary" id="statYearSummary"></div>
@@ -2223,6 +2290,22 @@ form .btn,
           <span class="setting-arrow">›</span>
         </button>
 
+        <button class="setting-item" id="btnToggleHideIncome" type="button" aria-pressed="false">
+          <div class="setting-info">
+            <div class="setting-title">隐藏收入</div>
+            <div class="setting-desc" id="hideIncomeDesc">当前显示收入；开启后不显示也不导出收入</div>
+          </div>
+          <span class="setting-switch" id="hideIncomeSwitch" aria-hidden="true"><i></i></span>
+        </button>
+
+        <button class="setting-item" id="btnOpenIncomePassword" type="button">
+          <div class="setting-info">
+            <div class="setting-title" id="incomePasswordSettingTitle">设置隐藏收入密码</div>
+            <div class="setting-desc" id="incomePasswordSettingDesc">首次开启时会要求设置密码</div>
+          </div>
+          <span class="setting-arrow">›</span>
+        </button>
+
         <button class="setting-item" id="btnOpenSync" type="button">
           <div class="setting-info">
             <div class="setting-title">多设备同步</div>
@@ -2250,7 +2333,7 @@ form .btn,
         <button class="setting-item" id="btnOpenExport" type="button">
           <div class="setting-info">
             <div class="setting-title">导出 Excel</div>
-            <div class="setting-desc">按日期范围导出记账记录</div>
+            <div class="setting-desc">按日期范围导出明细与对比</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2422,6 +2505,37 @@ form .btn,
       <div class="name-actions">
         <button type="button" class="btn" id="btnCancelAppName">取消</button>
         <button type="submit" class="btn primary">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= 隐藏收入密码弹窗 ================= -->
+<div class="modal" id="incomePasswordModal" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="incomePasswordModalTitle">
+    <div class="modal-head">
+      <h2 id="incomePasswordModalTitle">隐藏收入</h2>
+      <button type="button" class="modal-close" id="btnCloseIncomePasswordModal" aria-label="关闭">✕</button>
+    </div>
+    <p class="password-intro" id="incomePasswordIntro"></p>
+    <form id="incomePasswordForm" autocomplete="off">
+      <div class="field-block" id="incomeCurrentBlock" hidden>
+        <label class="field-label" for="incomeCurrentPassword">当前密码</label>
+        <input type="password" id="incomeCurrentPassword" autocomplete="current-password" maxlength="64" placeholder="请输入当前密码">
+      </div>
+      <div class="field-block" id="incomeNewBlock" hidden>
+        <label class="field-label" for="incomeNewPassword">新密码</label>
+        <input type="password" id="incomeNewPassword" autocomplete="new-password" maxlength="64" placeholder="至少 4 位">
+      </div>
+      <div class="field-block" id="incomeConfirmBlock" hidden>
+        <label class="field-label" for="incomeConfirmPassword">确认新密码</label>
+        <input type="password" id="incomeConfirmPassword" autocomplete="new-password" maxlength="64" placeholder="再次输入新密码">
+      </div>
+      <p class="password-error" id="incomePasswordError" role="alert" hidden></p>
+      <div class="name-actions">
+        <button type="button" class="btn" id="btnCancelIncomePassword">取消</button>
+        <button type="submit" class="btn primary" id="btnSubmitIncomePassword">确定</button>
       </div>
     </form>
   </div>
@@ -2731,6 +2845,7 @@ const DEFAULT_CATEGORIES = {
 
 const PIE_COLORS = ['#B4512A','#C98A58','#C9A84B','#7B9A6C','#4F827C','#6A83A2',
   '#9A7184','#B6756F','#A28A63','#8C9A75','#CB8C67','#7D909B','#92745A','#BBA77A'];
+const INCOME_PRIVACY_KEY = 'ledger.incomePrivacy.v1';
 
 const state = {
   categories: { income: [], expense: [] },
@@ -2755,19 +2870,22 @@ const state = {
   rangeEnd: null,
   cmpYear: null,
   exportType: 'all',
-  hideStatsAmounts: false,
   cmpType: 'expense',
   cmpSelectedCats: new Set(),
   yearCmpType: 'expense',
   pieMode: 'year',
   pieYear: null,
-  pieMonth: null
+  pieMonth: null,
+  hideIncome: false,
+  incomePasswordHash: '',
+  incomePasswordSalt: ''
 };
 
 let ymPickerTarget = null;
 let ymPickerYear = 'all';
 let ymPickerMonth = 'all';
 let ymPickerPreviousOverflow = '';
+let incomePasswordMode = 'toggle';
 
 function loadState(){
   try{
@@ -2797,6 +2915,18 @@ function loadState(){
   }catch(e){ state.tombstones = {}; }
   try{ state.categoriesUpdatedAt = Number(localStorage.getItem('ledger.categoriesUpdatedAt')) || 0; }catch(e){ state.categoriesUpdatedAt = 0; }
   try{ state.appNameUpdatedAt = Number(localStorage.getItem('ledger.appNameUpdatedAt')) || 0; }catch(e){ state.appNameUpdatedAt = 0; }
+  try{
+    const p = JSON.parse(localStorage.getItem(INCOME_PRIVACY_KEY) || 'null');
+    const hasPassword = !!(p && typeof p.hash === 'string' && p.hash
+      && typeof p.salt === 'string' && p.salt);
+    state.incomePasswordHash = hasPassword ? p.hash : '';
+    state.incomePasswordSalt = hasPassword ? p.salt : '';
+    state.hideIncome = !!(hasPassword && p.hidden);
+  }catch(e){
+    state.incomePasswordHash = '';
+    state.incomePasswordSalt = '';
+    state.hideIncome = false;
+  }
 }
 
 function saveLocalState(){
@@ -2815,6 +2945,113 @@ function persist(){
   ledgerSync.schedulePush();
 }
 
+function saveIncomePrivacy(){
+  try{
+    localStorage.setItem(INCOME_PRIVACY_KEY, JSON.stringify({
+      hidden: !!state.hideIncome,
+      hash: state.incomePasswordHash || '',
+      salt: state.incomePasswordSalt || ''
+    }));
+  }catch(e){
+    alert('无法保存隐藏收入设置，请检查浏览器存储权限');
+  }
+}
+
+function incomePrivacyHasPassword(){
+  return !!(state.incomePasswordHash && state.incomePasswordSalt);
+}
+
+function bytesToHex(bytes){
+  let out = '';
+  for(const b of bytes) out += b.toString(16).padStart(2, '0');
+  return out;
+}
+
+function createIncomePasswordSalt(){
+  if(!window.crypto || !window.crypto.getRandomValues){
+    throw new Error('当前浏览器不支持密码设置，请使用 HTTPS 打开');
+  }
+  const bytes = new Uint8Array(16);
+  window.crypto.getRandomValues(bytes);
+  return bytesToHex(bytes);
+}
+
+async function hashIncomePassword(password, salt){
+  if(!window.crypto || !window.crypto.subtle){
+    throw new Error('当前浏览器不支持密码验证，请使用 HTTPS 打开');
+  }
+  const data = new TextEncoder().encode(salt + ':' + password);
+  const digest = await window.crypto.subtle.digest('SHA-256', data);
+  return bytesToHex(new Uint8Array(digest));
+}
+
+async function verifyIncomePassword(password){
+  if(!incomePrivacyHasPassword()) return false;
+  const hash = await hashIncomePassword(password, state.incomePasswordSalt);
+  return hash === state.incomePasswordHash;
+}
+
+function getEffectiveExportType(){
+  return state.hideIncome ? 'expense' : state.exportType;
+}
+
+function syncExportTypeUI(){
+  const type = getEffectiveExportType();
+  document.querySelectorAll('[data-export-type]').forEach(btn => {
+    const value = btn.dataset.exportType;
+    btn.hidden = state.hideIncome && (value === 'all' || value === 'income');
+    btn.classList.toggle('active', value === type);
+  });
+}
+
+function renderIncomePrivacySettings(){
+  const sw = $('#hideIncomeSwitch');
+  if(!sw) return;
+  sw.classList.toggle('on', state.hideIncome);
+  const row = $('#btnToggleHideIncome');
+  if(row){
+    row.classList.toggle('privacy-on', state.hideIncome);
+    row.setAttribute('aria-pressed', state.hideIncome ? 'true' : 'false');
+  }
+  const desc = $('#hideIncomeDesc');
+  if(desc) desc.textContent = state.hideIncome
+    ? '已隐藏收入；界面和导出都不会包含收入'
+    : '当前显示收入；开启后不显示也不导出收入';
+  const title = $('#incomePasswordSettingTitle');
+  const passwordDesc = $('#incomePasswordSettingDesc');
+  if(title) title.textContent = incomePrivacyHasPassword() ? '修改隐藏收入密码' : '设置隐藏收入密码';
+  if(passwordDesc) passwordDesc.textContent = incomePrivacyHasPassword()
+    ? '已设置；开启或关闭隐藏收入时需要验证密码'
+    : '尚未设置；首次开启隐藏收入时会要求设置密码';
+}
+
+function applyIncomePrivacyUI(){
+  if(state.hideIncome){
+    if(state.exportType !== 'expense') state.exportType = 'expense';
+    if(state.cmpType === 'income'){
+      state.cmpType = 'expense';
+      state.cmpSelectedCats = new Set();
+    }
+    if(state.yearCmpType === 'income') state.yearCmpType = 'expense';
+  }
+  document.body.classList.toggle('hide-income', state.hideIncome);
+  renderIncomePrivacySettings();
+  syncExportTypeUI();
+}
+
+function setIncomeHidden(hidden){
+  state.hideIncome = !!hidden;
+  saveIncomePrivacy();
+  applyIncomePrivacyUI();
+  renderAll();
+}
+
+function displayRecords(){
+  return state.hideIncome
+    ? state.records.filter(r => r.type !== 'income')
+    : state.records;
+}
+
 function isValidRecord(r){
   return r && typeof r === 'object'
     && (r.type === 'income' || r.type === 'expense')
@@ -2824,7 +3061,7 @@ function isValidRecord(r){
 }
 
 function visibleRecords(){
-  let rs = state.records;
+  let rs = displayRecords();
   if(state.yearFilter !== 'all'){
     rs = rs.filter(r => r.date.slice(0,4) === state.yearFilter);
   }
@@ -2858,6 +3095,149 @@ function openAppNameModal(){
 function closeAppNameModal(){
   $('#appNameModal').hidden = true;
   document.body.style.overflow = '';
+}
+
+/* ========== 隐藏收入密码 ========== */
+function setIncomePasswordError(message){
+  const el = $('#incomePasswordError');
+  if(!el) return;
+  el.textContent = message || '';
+  el.hidden = !message;
+}
+
+function closeIncomePasswordModal(){
+  const modal = $('#incomePasswordModal');
+  if(modal) modal.hidden = true;
+  const form = $('#incomePasswordForm');
+  if(form) form.reset();
+  $('#incomeCurrentBlock').hidden = true;
+  $('#incomeNewBlock').hidden = true;
+  $('#incomeConfirmBlock').hidden = true;
+  setIncomePasswordError('');
+  document.body.style.overflow = '';
+}
+
+function openIncomePasswordModal(mode){
+  incomePasswordMode = mode === 'manage' ? 'manage' : 'toggle';
+  const hasPassword = incomePrivacyHasPassword();
+  const form = $('#incomePasswordForm');
+  if(form) form.reset();
+  setIncomePasswordError('');
+
+  const currentBlock = $('#incomeCurrentBlock');
+  const newBlock = $('#incomeNewBlock');
+  const confirmBlock = $('#incomeConfirmBlock');
+  const title = $('#incomePasswordModalTitle');
+  const intro = $('#incomePasswordIntro');
+  const submit = $('#btnSubmitIncomePassword');
+
+  if(incomePasswordMode === 'toggle'){
+    if(hasPassword){
+      title.textContent = state.hideIncome ? '关闭隐藏收入' : '开启隐藏收入';
+      intro.textContent = state.hideIncome
+        ? '请输入密码，验证通过后将重新显示收入。密码只保存在本机，请牢记。'
+        : '请输入密码，验证通过后将隐藏收入，界面和导出都不再显示收入。密码只保存在本机，请牢记。';
+      currentBlock.hidden = false;
+      newBlock.hidden = true;
+      confirmBlock.hidden = true;
+      submit.textContent = state.hideIncome ? '确认关闭' : '确认开启';
+    }else{
+      title.textContent = '设置密码并开启隐藏收入';
+      intro.textContent = '首次使用需要设置密码（至少 4 位）。设置成功后立即隐藏收入，界面和导出都不再显示收入。密码只保存在本机，请牢记。';
+      currentBlock.hidden = true;
+      newBlock.hidden = false;
+      confirmBlock.hidden = false;
+      submit.textContent = '设置并开启';
+    }
+  }else if(hasPassword){
+    title.textContent = '修改隐藏收入密码';
+    intro.textContent = '请输入当前密码，并设置一个新密码。密码只保存在本机，请牢记。';
+    currentBlock.hidden = false;
+    newBlock.hidden = false;
+    confirmBlock.hidden = false;
+    submit.textContent = '保存新密码';
+  }else{
+    title.textContent = '设置隐藏收入密码';
+    intro.textContent = '设置后，开启或关闭隐藏收入时都需要输入这个密码。密码只保存在本机，请牢记。';
+    currentBlock.hidden = true;
+    newBlock.hidden = false;
+    confirmBlock.hidden = false;
+    submit.textContent = '保存密码';
+  }
+
+  $('#incomePasswordModal').hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => {
+    const target = currentBlock.hidden ? $('#incomeNewPassword') : $('#incomeCurrentPassword');
+    if(target && !target.closest('.field-block').hidden) target.focus();
+  }, 60);
+}
+
+async function submitIncomePasswordForm(e){
+  e.preventDefault();
+  setIncomePasswordError('');
+  const mode = incomePasswordMode;
+  const hasPassword = incomePrivacyHasPassword();
+  const current = $('#incomeCurrentPassword').value;
+  const newPassword = $('#incomeNewPassword').value;
+  const confirmPassword = $('#incomeConfirmPassword').value;
+
+  try{
+    if(mode === 'toggle' && hasPassword){
+      if(!(await verifyIncomePassword(current))){
+        setIncomePasswordError('密码不正确，请重试');
+        $('#incomeCurrentPassword').focus();
+        $('#incomeCurrentPassword').select();
+        return;
+      }
+      const nextHidden = !state.hideIncome;
+      closeIncomePasswordModal();
+      setIncomeHidden(nextHidden);
+      return;
+    }
+
+    if(mode === 'manage' && hasPassword){
+      if(!(await verifyIncomePassword(current))){
+        setIncomePasswordError('当前密码不正确，请重试');
+        $('#incomeCurrentPassword').focus();
+        $('#incomeCurrentPassword').select();
+        return;
+      }
+    }
+
+    if(!newPassword){
+      setIncomePasswordError('请输入新密码');
+      $('#incomeNewPassword').focus();
+      return;
+    }
+    if(newPassword.length < 4 || newPassword.length > 64){
+      setIncomePasswordError('密码长度需要为 4 到 64 位');
+      $('#incomeNewPassword').focus();
+      return;
+    }
+    if(newPassword !== confirmPassword){
+      setIncomePasswordError('两次输入的密码不一致');
+      $('#incomeConfirmPassword').focus();
+      return;
+    }
+
+    const salt = createIncomePasswordSalt();
+    const hash = await hashIncomePassword(newPassword, salt);
+    state.incomePasswordSalt = salt;
+    state.incomePasswordHash = hash;
+
+    if(mode === 'toggle'){
+      closeIncomePasswordModal();
+      setIncomeHidden(true);
+      return;
+    }
+
+    saveIncomePrivacy();
+    applyIncomePrivacyUI();
+    closeIncomePasswordModal();
+  }catch(err){
+    setIncomePasswordError(err && err.message ? err.message : '操作失败，请重试');
+  }
 }
 
 /* ========== 多设备同步：端到端加密 + 公共 MQTT 中转 ========== */
@@ -3670,6 +4050,7 @@ function openExportModal(){
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
   ensureXlsx().catch(function(){});
+  syncExportTypeUI();
 
   let start = '', end = '';
   if(state.monthFilter !== 'all'){
@@ -3694,11 +4075,12 @@ function closeExportModal(){
 function getExportFiltered(){
   const start = $('#exportStart').value;
   const end = $('#exportEnd').value;
-  return state.records.filter(r => {
+  const exportType = getEffectiveExportType();
+  return displayRecords().filter(r => {
     if(start && r.date < start) return false;
     if(end && r.date > end) return false;
-    if(state.exportType === 'income'  && r.type !== 'income')  return false;
-    if(state.exportType === 'expense' && r.type !== 'expense') return false;
+    if(exportType === 'income'  && r.type !== 'income')  return false;
+    if(exportType === 'expense' && r.type !== 'expense') return false;
     return true;
   });
 }
@@ -3713,8 +4095,9 @@ function updateExportHint(){
     return;
   }
 
-  const typeLabel = state.exportType === 'income' ? '收入'
-    : state.exportType === 'expense' ? '支出' : '全部';
+  const exportType = getEffectiveExportType();
+  const typeLabel = exportType === 'income' ? '收入'
+    : exportType === 'expense' ? '支出' : '全部';
   const list = getExportFiltered();
   const compareNote = '；含每月/年度对比';
   $('#exportHint').style.color = '';
@@ -3754,8 +4137,9 @@ function setExportQuick(kind){
 async function doExport(){
   const start = $('#exportStart').value;
   const end = $('#exportEnd').value;
-  const typeLabel = state.exportType === 'income' ? '收入'
-    : state.exportType === 'expense' ? '支出' : '全部';
+  const exportType = getEffectiveExportType();
+  const typeLabel = exportType === 'income' ? '收入'
+    : exportType === 'expense' ? '支出' : '全部';
 
   if(start && end && start > end){
     alert('开始日期不能晚于结束日期');
@@ -3786,7 +4170,7 @@ async function doExport(){
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, '记账明细');
-  appendCompareSheets(wb, list, state.exportType);
+  appendCompareSheets(wb, list, exportType);
 
   let rangeLabel;
   if(start && end) rangeLabel = `${start}至${end}`;
@@ -4003,8 +4387,9 @@ function clearRecordsByType(type){
     alert(`当前没有${label}记录可清除`);
     return;
   }
+  const hideCount = state.hideIncome && type === 'income';
   const ok = confirm(
-    `确定清除全部 ${count} 条${label}记录吗？\n\n` +
+    `确定清除全部${hideCount ? '' : ` ${count} 条`}${label}记录吗？\n\n` +
     `此操作不可恢复。\n（类别配置会保留，仅清空${label}记账记录）`
   );
   if(!ok) return;
@@ -4040,9 +4425,10 @@ function renderCatModal(){
       continue;
     }
     const items = sortedCategoryItems(type);
+    const hideUsage = state.hideIncome && type === 'income';
     ul.innerHTML = items.map(({ c, i, used }) => {
       return `<li>
-        <span>${esc(c)}${used ? `<em class="used">${used} 笔</em>` : ''}</span>
+        <span>${esc(c)}${used && !hideUsage ? `<em class="used">${used} 笔</em>` : ''}</span>
         <button class="del" data-remove="${i}" data-type="${type}" title="删除">✕</button>
       </li>`;
     }).join('');
@@ -4059,13 +4445,13 @@ function renderLedger(){
 }
 
 function ledgerYearList(){
-  const years = new Set(state.records.map(r => r.date.slice(0,4)));
+  const years = new Set(displayRecords().map(r => r.date.slice(0,4)));
   years.add(String(new Date().getFullYear()));
   return [...years].sort().reverse();
 }
 
 function ledgerMonthList(yearValue){
-  let base = state.records;
+  let base = displayRecords();
   if(yearValue !== 'all'){
     base = base.filter(r => r.date.slice(0,4) === yearValue);
   }
@@ -4341,19 +4727,28 @@ function barChartHtml(records, type, title){
 }
 
 function renderTotals(elId, recs){
+  const box = $(`#${elId}`);
+  if(state.hideIncome){
+    const expense = recs.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
+    box.classList.add('income-hidden');
+    box.innerHTML = `
+      <div class="card"><span class="label">支出</span><span class="value expense">${fmt(expense)}</span></div>
+    `;
+    return;
+  }
+  box.classList.remove('income-hidden');
   const income  = recs.filter(r => r.type === 'income' ).reduce((s,r) => s + r.amount, 0);
   const expense = recs.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
   const balance = income - expense;
-  const val = n => state.hideStatsAmounts ? '¥••••' : fmt(n);
-  $(`#${elId}`).innerHTML = `
-    <div class="card"><span class="label">收入</span><span class="value income">${val(income)}</span></div>
-    <div class="card"><span class="label">支出</span><span class="value expense">${val(expense)}</span></div>
-    <div class="card"><span class="label">结余</span><span class="value ${balance >= 0 ? 'income' : 'expense'}">${val(Math.abs(balance))}</span></div>
+  box.innerHTML = `
+    <div class="card"><span class="label">收入</span><span class="value income">${fmt(income)}</span></div>
+    <div class="card"><span class="label">支出</span><span class="value expense">${fmt(expense)}</span></div>
+    <div class="card"><span class="label">结余</span><span class="value ${balance >= 0 ? 'income' : 'expense'}">${fmt(Math.abs(balance))}</span></div>
   `;
 }
 
 function getYears(){
-  const set = new Set(state.records.map(r => r.date.slice(0,4)));
+  const set = new Set(displayRecords().map(r => r.date.slice(0,4)));
   set.add(String(new Date().getFullYear()));
   return [...set].sort().reverse();
 }
@@ -4361,9 +4756,11 @@ function getYears(){
 /* ========== 统计页 ========== */
 function monthlyChartHtml(year){
   const y = String(year);
-  const showIncome = state.mbarShow.income;
+  const showIncome = !state.hideIncome && state.mbarShow.income;
   const showExpense = state.mbarShow.expense;
-  if(!showIncome && !showExpense) return '<p class="empty">请至少选择收入或支出</p>';
+  if(!showIncome && !showExpense){
+    return `<p class="empty">${state.hideIncome ? '请选择支出' : '请至少选择收入或支出'}</p>`;
+  }
 
   const months = [];
   for(let m = 1; m <= 12; m++){
@@ -4406,6 +4803,25 @@ function monthlyChartHtml(year){
 
 function renderMonthlyTable(year){
   const y = String(year);
+  if(state.hideIncome){
+    const rows = [];
+    let total = 0;
+    for(let m = 1; m <= 12; m++){
+      const ym = `${y}-${pad2(m)}`;
+      const expense = state.records
+        .filter(r => r.type === 'expense' && r.date.slice(0,7) === ym)
+        .reduce((s,r) => s + r.amount, 0);
+      total += expense;
+      rows.push({ m, expense });
+    }
+    const cell = v => v ? `<td>${fmt(v)}</td>` : '<td><span class="muted">-</span></td>';
+    return `<table class="cmp-table monthly-table income-hidden">
+      <thead><tr><th>月份</th><th>支出</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><th>${r.m}月</th>${cell(r.expense)}</tr>`).join('')}
+        <tr class="sum-row"><th>合计</th><td>${fmt(total)}</td></tr>
+      </tbody>
+    </table>`;
+  }
   const rows = [];
   let tIncome = 0, tExpense = 0;
   for(let m = 1; m <= 12; m++){
@@ -4459,6 +4875,7 @@ function renderStats(){
     state.statMonth = 'all';
   }
   updateStatsYmButton();
+  $('#statMonthlyTitle').textContent = state.hideIncome ? '月度支出' : '月度收支';
 
   const y = String(state.statYear);
 
@@ -4479,7 +4896,7 @@ function renderStats(){
     $('#yearMonthlyTable').innerHTML = renderMonthlyTable(state.statYear);
     $('#yearBreakdown').innerHTML =
       barChartHtml(yRecs, 'expense', '年度支出构成') +
-      barChartHtml(yRecs, 'income',  '年度收入构成');
+      (state.hideIncome ? '' : barChartHtml(yRecs, 'income', '年度收入构成'));
   }else{
     const ym = `${y}-${state.statMonth}`;
     const mRecs = state.records.filter(r => r.date.slice(0,7) === ym);
@@ -4494,7 +4911,7 @@ function renderStats(){
     $('#yearMonthlyTable').innerHTML = '';
     $('#yearBreakdown').innerHTML =
       barChartHtml(mRecs, 'expense', '当月支出构成') +
-      barChartHtml(mRecs, 'income',  '当月收入构成');
+      (state.hideIncome ? '' : barChartHtml(mRecs, 'income', '当月收入构成'));
   }
 
   if(!state.rangeStart) state.rangeStart = todayStr().slice(0,8) + '01';
@@ -4506,7 +4923,7 @@ function renderStats(){
   renderTotals('rangeSummary', rRecs);
   $('#rangeBreakdown').innerHTML =
     barChartHtml(rRecs, 'expense', '区间支出构成') +
-    barChartHtml(rRecs, 'income',  '区间收入构成');
+    (state.hideIncome ? '' : barChartHtml(rRecs, 'income', '区间收入构成'));
 
   renderPie();
 }
@@ -4583,6 +5000,7 @@ function renderPie(){
 
 /* ========== 类别对比页 ========== */
 function getCmpCatsAll(type){
+  if(state.hideIncome && type === 'income') return [];
   return [...new Set([
     ...(state.categories[type] || []),
     ...state.records.filter(r => r.type === type).map(r => r.category)
@@ -4590,6 +5008,16 @@ function getCmpCatsAll(type){
 }
 
 function renderCompare(){
+  if(state.hideIncome){
+    state.cmpType = 'expense';
+    state.yearCmpType = 'expense';
+  }
+  document.querySelectorAll('.cmp-type-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cmpType === state.cmpType);
+  });
+  document.querySelectorAll('.year-cmp-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.yearCmpType === state.yearCmpType);
+  });
   const years = getYears();
   if(!state.cmpYear || !years.includes(String(state.cmpYear))){
     state.cmpYear = years[0];
@@ -4641,7 +5069,7 @@ function updateCmpCatUI(){
 }
 
 function renderCmpMonthlyTable(){
-  const type = state.cmpType;
+  const type = state.hideIncome ? 'expense' : state.cmpType;
   const label = type === 'expense' ? '支出' : '收入';
   const y = String(state.cmpYear);
   const catsAll = getCmpCatsAll(type);
@@ -4714,7 +5142,7 @@ function renderCmpMonthlyTable(){
 }
 
 function renderYearCompare(){
-  const type = state.yearCmpType;
+  const type = state.hideIncome ? 'expense' : state.yearCmpType;
   const label = type === 'expense' ? '支出' : '收入';
   const years = getYears().slice().sort();
   const catsAll = getCmpCatsAll(type);
@@ -5037,15 +5465,19 @@ function bindEvents(){
   $('#btnAddRecord').addEventListener('click', openRecordModal);
   $('#btnCloseRecordModal').addEventListener('click', closeRecordModal);
 
-  /* 统计界面：隐藏/显示金额 */
-  $('#btnToggleStatsAmounts').addEventListener('click', () => {
-    state.hideStatsAmounts = !state.hideStatsAmounts;
-    $('#btnToggleStatsAmounts').textContent = state.hideStatsAmounts ? '显示金额' : '隐藏金额';
-    renderStats();
-  });
   $('#recordModal').addEventListener('click', e => {
     if(e.target.classList.contains('modal-backdrop')) closeRecordModal();
   });
+
+  /* 设置页：隐藏收入与密码 */
+  $('#btnToggleHideIncome').addEventListener('click', () => openIncomePasswordModal('toggle'));
+  $('#btnOpenIncomePassword').addEventListener('click', () => openIncomePasswordModal('manage'));
+  $('#btnCloseIncomePasswordModal').addEventListener('click', closeIncomePasswordModal);
+  $('#btnCancelIncomePassword').addEventListener('click', closeIncomePasswordModal);
+  $('#incomePasswordModal').addEventListener('click', e => {
+    if(e.target.classList.contains('modal-backdrop')) closeIncomePasswordModal();
+  });
+  $('#incomePasswordForm').addEventListener('submit', submitIncomePasswordForm);
 
   /* 导出弹窗 */
   $('#btnCloseExportModal').addEventListener('click', closeExportModal);
@@ -5112,6 +5544,7 @@ function bindEvents(){
   document.addEventListener('keydown', e => {
     if(e.key !== 'Escape') return;
     if(!$('#ymPickerModal').hidden){ closeYmPicker(); return; }
+    if(!$('#incomePasswordModal').hidden){ closeIncomePasswordModal(); return; }
     if(!$('#datePickerModal').hidden){ closeDatePicker(); return; }
     if(!$('#recordActionModal').hidden){ closeRecordActionModal(); return; }
     if(!$('#categoryChangeModal').hidden){ closeCategoryChangeModal(); return; }
@@ -5231,9 +5664,9 @@ function bindEvents(){
   $('#exportEnd').addEventListener('change', updateExportHint);
   document.querySelectorAll('[data-export-type]').forEach(btn => {
     btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-export-type]').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+      if(state.hideIncome && btn.dataset.exportType !== 'expense') return;
       state.exportType = btn.dataset.exportType;
+      syncExportTypeUI();
       updateExportHint();
     });
   });
@@ -5268,7 +5701,11 @@ function bindEvents(){
       const idx = Number(del.dataset.remove);
       const name = state.categories[type][idx];
       const used = state.records.filter(r => r.type === type && r.category === name).length;
-      if(used && !confirm(`「${name}」下有 ${used} 条记录，删除类别后这些记录仍会保留。继续？`)) return;
+      const hideCount = state.hideIncome && type === 'income';
+      const msg = hideCount
+        ? `删除「${name}」后，该类别下的记录仍会保留。继续？`
+        : `「${name}」下有 ${used} 条记录，删除类别后这些记录仍会保留。继续？`;
+      if(used && !confirm(msg)) return;
       state.categories[type].splice(idx, 1);
       state.categoriesUpdatedAt = Date.now();
       persist();
@@ -5406,6 +5843,7 @@ function bindEvents(){
   /* 类别对比页 */
   document.querySelectorAll('.cmp-type-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      if(state.hideIncome && btn.dataset.cmpType === 'income') return;
       document.querySelectorAll('.cmp-type-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.cmpType = btn.dataset.cmpType;
@@ -5452,6 +5890,7 @@ function bindEvents(){
 
   document.querySelectorAll('.year-cmp-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      if(state.hideIncome && btn.dataset.yearCmpType === 'income') return;
       document.querySelectorAll('.year-cmp-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       state.yearCmpType = btn.dataset.yearCmpType;
@@ -5472,6 +5911,7 @@ function bindEvents(){
 loadState();
 setDateValue('dateInput', todayStr());
 syncDateDisplays();
+applyIncomePrivacyUI();
 bindEvents();
 renderAll();
 ledgerSync.init();
