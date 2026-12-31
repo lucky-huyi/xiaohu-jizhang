@@ -472,42 +472,6 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
 .export-quick{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
 .export-hint{font-size:13px;color:#8A8F98;margin:12px 0 0;line-height:1.6}
 .export-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
-.export-compare-box{
-  margin-top:20px;
-  padding-top:18px;
-  border-top:1px solid #F0F1F4;
-}
-.export-compare-title{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  margin-bottom:6px;
-  font-size:15px;
-  font-weight:700;
-  color:#1A1C20;
-}
-.export-compare-title::before{
-  content:"";
-  width:4px;
-  height:14px;
-  border-radius:999px;
-  background:var(--mi-gradient);
-  flex:none;
-}
-.export-compare-desc{
-  margin:0 0 12px;
-  font-size:12px;
-  line-height:1.65;
-  color:#8A8F98;
-}
-#btnExportCompare{
-  width:100%;
-  padding:12px;
-  border-radius:15px;
-  background:#FFF4EA;
-  color:var(--mi-orange);
-}
-#btnExportCompare:hover{background:#FFEAD8}
 .name-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
 .name-actions .btn{width:auto;flex:none;padding:10px 20px}
 .export-type-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
@@ -1998,9 +1962,7 @@ form .btn,
 .name-actions .btn,
 .clear-actions .btn,
 .action-list .btn{border-radius:12px}
-.export-hint,.export-compare-desc,.export-type-label{color:#918678}
-.export-compare-box{border-top-color:#F0E8DC}
-.export-compare-title::before{display:none}
+.export-hint,.export-type-label{color:#918678}
 .action-info{color:#5F5448}
 
 .range-row span,.day-summary,.bar-val,.mbar-label,.mbar-legend,
@@ -2395,12 +2357,7 @@ form .btn,
     <p class="export-hint" id="exportHint"></p>
     <div class="export-actions">
       <button type="button" class="btn" id="btnCancelExport">取消</button>
-      <button type="button" class="btn primary" id="btnConfirmExport">导出明细</button>
-    </div>
-    <div class="export-compare-box">
-      <div class="export-compare-title">每月类别对比 + 年对比</div>
-      <p class="export-compare-desc">按类别汇总全部记账记录，包含支出与收入的每月类别对比和年度对比，共 4 张工作表。</p>
-      <button type="button" class="btn" id="btnExportCompare">导出对比分析表</button>
+      <button type="button" class="btn primary" id="btnConfirmExport">导出明细与对比</button>
     </div>
   </div>
 </div>
@@ -2781,8 +2738,6 @@ const state = {
   currentType: 'expense',
   yearFilter: String(new Date().getFullYear()),
   monthFilter: todayStr().slice(0,7),
-  yearCollapse: {},
-  monthCollapse: {},
   dayCollapse: {},
   collapseDefaultDay: null,
   editingId: null,
@@ -3761,12 +3716,13 @@ function updateExportHint(){
   const typeLabel = state.exportType === 'income' ? '收入'
     : state.exportType === 'expense' ? '支出' : '全部';
   const list = getExportFiltered();
+  const compareNote = '；含每月/年度对比';
   $('#exportHint').style.color = '';
   if(!start && !end){
-    $('#exportHint').textContent = `将导出${typeLabel}记录，共 ${list.length} 条`;
+    $('#exportHint').textContent = `将导出${typeLabel}记录，共 ${list.length} 条${compareNote}`;
   }else{
     const range = (start || '最早') + ' 至 ' + (end || '最新');
-    $('#exportHint').textContent = `导出${typeLabel}记录：${range}，共 ${list.length} 条`;
+    $('#exportHint').textContent = `导出${typeLabel}记录：${range}，共 ${list.length} 条${compareNote}`;
   }
 }
 
@@ -3830,12 +3786,14 @@ async function doExport(){
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, '记账明细');
+  appendCompareSheets(wb, list, state.exportType);
 
-  let fname;
-  if(start && end) fname = `记账_${typeLabel}_${start}至${end}.xlsx`;
-  else if(start) fname = `记账_${typeLabel}_${start}起.xlsx`;
-  else if(end) fname = `记账_${typeLabel}_截至${end}.xlsx`;
-  else fname = `记账_${typeLabel}_${todayStr()}.xlsx`;
+  let rangeLabel;
+  if(start && end) rangeLabel = `${start}至${end}`;
+  else if(start) rangeLabel = `${start}起`;
+  else if(end) rangeLabel = `截至${end}`;
+  else rangeLabel = todayStr();
+  const fname = `记账_${typeLabel}_明细与对比_${rangeLabel}.xlsx`;
 
   XLSX.writeFile(wb, fname);
   closeExportModal();
@@ -3846,14 +3804,14 @@ function roundCompareAmount(value){
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 }
 
-function aggregateCompareData(type){
+function aggregateCompareData(type, records){
   const monthlyByCategory = new Map();
   const yearlyByCategory = new Map();
   const monthTotals = new Map();
   const yearTotals = new Map();
   const years = new Set();
 
-  for(const r of state.records){
+  for(const r of records){
     if(r.type !== type) continue;
     const year = r.date.slice(0,4);
     const ym = r.date.slice(0,7);
@@ -3890,8 +3848,8 @@ function formatCompareAmountCells(ws, rowCount, colCount, startCol){
   }
 }
 
-function buildMonthlyCompareSheet(type){
-  const data = aggregateCompareData(type);
+function buildMonthlyCompareSheet(type, records){
+  const data = aggregateCompareData(type, records);
   const rows = [[
     '年份', '类别',
     ...Array.from({length:12}, (_,i) => `${i+1}月`),
@@ -3943,8 +3901,8 @@ function buildMonthlyCompareSheet(type){
   return ws;
 }
 
-function buildYearCompareSheet(type){
-  const data = aggregateCompareData(type);
+function buildYearCompareSheet(type, records){
+  const data = aggregateCompareData(type, records);
   const years = data.years;
   const rows = [[
     '类别',
@@ -3994,27 +3952,25 @@ function buildYearCompareSheet(type){
   return ws;
 }
 
-function buildCompareWorkbook(){
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, buildMonthlyCompareSheet('expense'), '每月支出类别对比');
-  XLSX.utils.book_append_sheet(wb, buildMonthlyCompareSheet('income'), '每月收入类别对比');
-  XLSX.utils.book_append_sheet(wb, buildYearCompareSheet('expense'), '年度支出类别对比');
-  XLSX.utils.book_append_sheet(wb, buildYearCompareSheet('income'), '年度收入类别对比');
-  return wb;
-}
-
-async function doExportCompare(){
-  if(!state.records.length){
-    alert('还没有可导出的记录');
-    return;
+function appendCompareSheets(wb, records, exportType){
+  const types = exportType === 'income' ? ['income']
+    : exportType === 'expense' ? ['expense']
+    : ['expense','income'];
+  const labels = { expense:'支出', income:'收入' };
+  for(const type of types){
+    XLSX.utils.book_append_sheet(
+      wb,
+      buildMonthlyCompareSheet(type, records),
+      `每月${labels[type]}类别对比`
+    );
   }
-
-  try{ await ensureXlsx(); }
-  catch(e){ alert('Excel 组件加载失败，请检查网络后刷新页面'); return; }
-
-  const wb = buildCompareWorkbook();
-  XLSX.writeFile(wb, `记账_每月类别对比与年对比_${todayStr()}.xlsx`);
-  closeExportModal();
+  for(const type of types){
+    XLSX.utils.book_append_sheet(
+      wb,
+      buildYearCompareSheet(type, records),
+      `年度${labels[type]}类别对比`
+    );
+  }
 }
 
 /* ========== 类别管理弹窗 ========== */
@@ -4274,13 +4230,11 @@ function renderSummary(){
   $('#sumExpense').textContent = fmt(expense);
 }
 
-/* ========== 明细：年 → 月 → 天 三级折叠 ========== */
+/* ========== 明细：按天折叠 ========== */
 function renderList(){
   const today = todayStr();
   if(state.collapseDefaultDay !== today){
     state.collapseDefaultDay = today;
-    state.yearCollapse = {};
-    state.monthCollapse = {};
     state.dayCollapse = {};
   }
   if(state.editingId && !state.records.some(r => r.id === state.editingId)){
@@ -4296,110 +4250,36 @@ function renderList(){
     return;
   }
 
-  const yearMap = new Map();
+  const dayMap = new Map();
   for(const r of rs){
-    const y = r.date.slice(0,4);
-    const ym = r.date.slice(0,7);
-    if(!yearMap.has(y)) yearMap.set(y, new Map());
-    const mm = yearMap.get(y);
-    if(!mm.has(ym)) mm.set(ym, new Map());
-    const dm = mm.get(ym);
-    if(!dm.has(r.date)) dm.set(r.date, []);
-    dm.get(r.date).push(r);
+    if(!dayMap.has(r.date)) dayMap.set(r.date, []);
+    dayMap.get(r.date).push(r);
   }
-  const years = [...yearMap.keys()].sort().reverse();
-
-  const todayVisible = rs.some(r => r.date === today);
-  const openYear = todayVisible ? today.slice(0,4) : null;
-  const openMonth = todayVisible ? today.slice(0,7) : null;
-  for(const y of years){
-    if(!(y in state.yearCollapse)) state.yearCollapse[y] = (y !== openYear);
-  }
-  for(const y of years){
-    const mm = yearMap.get(y);
-    const ms = [...mm.keys()].sort().reverse();
-    for(const ym of ms){
-      if(!(ym in state.monthCollapse)){
-        state.monthCollapse[ym] = (ym !== openMonth);
-      }
-    }
-  }
-  const allDates = [...new Set(rs.map(r => r.date))].sort().reverse();
-  for(const d of allDates){
+  const dates = [...dayMap.keys()].sort().reverse();
+  const todayVisible = dayMap.has(today);
+  for(const d of dates){
     if(!(d in state.dayCollapse)) state.dayCollapse[d] = !(todayVisible && d === today);
   }
 
-  box.innerHTML = years.map(y => {
-    const mm = yearMap.get(y);
-    const ms = [...mm.keys()].sort().reverse();
-    const yItems = ms.flatMap(ym => [...mm.get(ym).values()].flat());
-
-    const yExpense = yItems.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
-    const yearSummary = yExpense ? `支出 ${fmt(yExpense)}` : '—';
-
-    const yCollapsed = !!state.yearCollapse[y];
-
-    const monthsHtml = ms.map(ym => {
-      const dm = mm.get(ym);
-      const dates = [...dm.keys()].sort().reverse();
-      const mItems = dates.flatMap(d => dm.get(d));
-
-      const mExpense = mItems.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
-      const monthSummary = mExpense ? `支出 ${fmt(mExpense)}` : '—';
-
-      const mCollapsed = !!state.monthCollapse[ym];
-
-      const daysHtml = dates.map(d => {
-        const items = dm.get(d);
-        const expense = items.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
-
-        const daySummary = expense ? `支出 ${fmt(expense)}` : '—';
-
-        const dCollapsed = !!state.dayCollapse[d];
-
-        const rowsHtml = items.map(r => {
-          if(state.editingId === r.id) return renderEditRow(r);
-          return renderViewRow(r);
-        }).join('');
-
-        return `
-          <div class="day">
-            <button class="day-header" type="button"
-                    data-date="${d}" aria-expanded="${!dCollapsed}">
-              <span class="caret">▸</span>
-              <span class="day-title">${d} ${weekdayOf(d)}</span>
-              <span class="day-summary">${esc(daySummary)}</span>
-            </button>
-            <div class="day-body"${dCollapsed ? ' hidden' : ''}>
-              ${rowsHtml}
-            </div>
-          </div>`;
-      }).join('');
-
-      return `
-        <div class="month">
-          <button class="month-header" type="button"
-                  data-month="${ym}" aria-expanded="${!mCollapsed}">
-            <span class="caret">▸</span>
-            <span class="month-title">${ym.slice(0,4)}年${+ym.slice(5)}月</span>
-            <span class="month-summary">${esc(monthSummary)}</span>
-          </button>
-          <div class="month-body"${mCollapsed ? ' hidden' : ''}>
-            ${daysHtml}
-          </div>
-        </div>`;
+  box.innerHTML = dates.map(d => {
+    const items = dayMap.get(d);
+    const expense = items.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
+    const daySummary = expense ? `支出 ${fmt(expense)}` : '—';
+    const dCollapsed = !!state.dayCollapse[d];
+    const rowsHtml = items.map(r => {
+      if(state.editingId === r.id) return renderEditRow(r);
+      return renderViewRow(r);
     }).join('');
-
     return `
-      <div class="year">
-        <button class="year-header" type="button"
-                data-year="${y}" aria-expanded="${!yCollapsed}">
+      <div class="day">
+        <button class="day-header" type="button"
+                data-date="${d}" aria-expanded="${!dCollapsed}">
           <span class="caret">▸</span>
-          <span class="year-title">${y}年</span>
-          <span class="year-summary">${esc(yearSummary)}</span>
+          <span class="day-title">${d} ${weekdayOf(d)}</span>
+          <span class="day-summary">${esc(daySummary)}</span>
         </button>
-        <div class="year-body"${yCollapsed ? ' hidden' : ''}>
-          ${monthsHtml}
+        <div class="day-body"${dCollapsed ? ' hidden' : ''}>
+          ${rowsHtml}
         </div>
       </div>`;
   }).join('');
@@ -4957,10 +4837,6 @@ function startEdit(id){
   const rec = state.records.find(r => r.id === id);
   if(!rec) return;
   state.editingId = id;
-  const y = rec.date.slice(0,4);
-  const ym = rec.date.slice(0,7);
-  state.yearCollapse[y] = false;
-  state.monthCollapse[ym] = false;
   state.dayCollapse[rec.date] = false;
   renderLedger();
 
@@ -5129,8 +5005,6 @@ async function importExcel(file){
 
       state.editingId = null;
       for(const d of affectedDates){
-        state.yearCollapse[d.slice(0,4)] = false;
-        state.monthCollapse[d.slice(0,7)] = false;
         state.dayCollapse[d] = false;
       }
 
@@ -5343,8 +5217,6 @@ function bindEvents(){
     if(state.monthFilter !== 'all' && state.monthFilter !== ym) state.monthFilter = ym;
 
     state.editingId = null;
-    state.yearCollapse[y] = false;
-    state.monthCollapse[ym] = false;
     state.dayCollapse[date] = false;
 
     persist();
@@ -5369,7 +5241,6 @@ function bindEvents(){
     btn.addEventListener('click', () => setExportQuick(btn.dataset.exportQuick));
   });
   $('#btnConfirmExport').addEventListener('click', doExport);
-  $('#btnExportCompare').addEventListener('click', doExportCompare);
 
   /* 类别管理弹窗：添加 / 删除 */
   const catModal = $('#catModal');
@@ -5435,22 +5306,6 @@ function bindEvents(){
 
   /* 明细：折叠 / 编辑 / 保存 / 取消 / 删除 */
   $('#list').addEventListener('click', e => {
-    const yh = e.target.closest('.year-header');
-    if(yh){
-      const y = yh.dataset.year;
-      state.yearCollapse[y] = !state.yearCollapse[y];
-      renderList();
-      return;
-    }
-
-    const mh = e.target.closest('.month-header');
-    if(mh){
-      const ym = mh.dataset.month;
-      state.monthCollapse[ym] = !state.monthCollapse[ym];
-      renderList();
-      return;
-    }
-
     const dh = e.target.closest('.day-header');
     if(dh){
       const d = dh.dataset.date;
