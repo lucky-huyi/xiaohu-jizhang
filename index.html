@@ -1155,6 +1155,115 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
   to{transform:translateY(0)}
 }
 
+/* ===== 底部固定导航 ===== */
+.container{padding-bottom:calc(112px + env(safe-area-inset-bottom, 0));}
+.tabs.bottom-nav{
+  position:fixed;
+  left:50%;
+  bottom:calc(12px + env(safe-area-inset-bottom, 0));
+  transform:translateX(-50%);
+  width:min(calc(100% - 32px),540px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:2px;
+  padding:8px 12px;
+  background:rgba(255,255,255,.97);
+  border-radius:26px;
+  box-shadow:0 10px 30px rgba(17,24,39,.14);
+  z-index:50;
+  overflow:visible;
+}
+.tabs.bottom-nav .tab{
+  flex:1 1 0;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:7px 4px;
+  min-height:50px;
+  border:none;
+  border-radius:16px;
+  background:transparent;
+  color:#8A8F98;
+  font-size:11px;
+  font-weight:600;
+  line-height:1.1;
+  white-space:nowrap;
+  box-shadow:none;
+  transition:color .18s, background .18s;
+}
+.tabs.bottom-nav .tab:hover{background:#FFF4EA;color:var(--mi-orange)}
+.tabs.bottom-nav .tab.active{
+  background:var(--mi-orange-soft);
+  color:var(--mi-orange);
+  box-shadow:none;
+  font-weight:700;
+}
+.tabs.bottom-nav .tab svg{
+  width:22px;
+  height:22px;
+  display:block;
+  flex:none;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.tabs.bottom-nav .tab .tab-label{line-height:1.1;white-space:nowrap}
+.nav-fab{
+  flex:0 0 58px;
+  width:58px;
+  height:58px;
+  min-width:58px;
+  min-height:58px;
+  margin:-28px 4px 0;
+  border:none;
+  border-radius:50%;
+  background:var(--mi-gradient);
+  color:#fff;
+  font-size:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  box-shadow:0 10px 22px rgba(255,105,0,.36);
+  position:relative;
+  z-index:2;
+  transition:transform .18s, filter .18s;
+  font-family:inherit;
+}
+.nav-fab:hover{transform:translateY(-2px);filter:brightness(.98)}
+.nav-fab:active{transform:scale(.96)}
+.nav-fab-plus{display:block;font-size:34px;font-weight:300;line-height:1;transform:translateY(-1px)}
+
+@media (min-width: 601px){
+  .tabs.bottom-nav .tab{font-size:12px}
+}
+@media (max-width: 600px){
+  .container{padding-bottom:calc(122px + env(safe-area-inset-bottom, 0));}
+  .tabs.bottom-nav{
+    width:calc(100% - 20px);
+    bottom:calc(8px + env(safe-area-inset-bottom, 0));
+    padding:7px 8px;
+    border-radius:24px;
+  }
+  .tabs.bottom-nav .tab{min-height:48px;padding:6px 2px;gap:3px;font-size:11px;border-radius:14px}
+  .tabs.bottom-nav .tab svg{width:21px;height:21px}
+  .nav-fab{
+    flex-basis:56px;
+    width:56px;
+    height:56px;
+    min-width:56px;
+    min-height:56px;
+    margin:-26px 3px 0;
+  }
+  .nav-fab-plus{font-size:32px}
+}
+
 </style>
 </head>
 <body>
@@ -1162,18 +1271,11 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
 
   <header class="topbar">
     <h1>小胡记账</h1>
-    <nav class="tabs">
-      <button class="tab active" data-page="ledger">记账</button>
-      <button class="tab" data-page="stats">统计</button>
-      <button class="tab" data-page="compare">对比</button>
-      <button class="tab" data-page="settings">设置</button>
-    </nav>
   </header>
 
   <!-- ================= 记账页 ================= -->
   <section class="page" id="page-ledger">
     <div class="ledger-toolbar">
-      <button class="btn primary" id="btnAddRecord">＋ 记一笔</button>
       <select id="yearFilter" style="width:auto"></select>
       <select id="monthFilter" style="width:auto"></select>
       <button class="btn small" id="btnToggleAmounts" type="button">隐藏金额</button>
@@ -1343,6 +1445,29 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
     </div>
   </section>
 </div>
+
+<!-- 底部固定导航 -->
+<nav class="tabs bottom-nav" aria-label="主导航">
+  <button class="tab active" data-page="ledger" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>
+    <span class="tab-label">记账</span>
+  </button>
+  <button class="tab" data-page="stats" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19v-7M12 19V6M18 19v-5"/></svg>
+    <span class="tab-label">统计</span>
+  </button>
+  <button class="nav-fab" id="btnAddRecord" type="button" aria-label="记一笔" title="记一笔">
+    <span class="nav-fab-plus">+</span>
+  </button>
+  <button class="tab" data-page="compare" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M15 4l4 4-4 4M19 16H5M9 12l-4 4 4 4"/></svg>
+    <span class="tab-label">对比</span>
+  </button>
+  <button class="tab" data-page="settings" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    <span class="tab-label">设置</span>
+  </button>
+</nav>
 
 <!-- ================= 记一笔弹窗 ================= -->
 <div class="modal" id="recordModal" hidden>
