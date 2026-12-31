@@ -2551,7 +2551,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
     </div>
     <p class="export-hint" id="syncStatus" style="margin:0 0 10px">同步状态：未开启同步</p>
     <div id="syncSetup">
-      <p class="sync-desc">在电脑上创建同步空间，然后用另一台设备打开同步链接，即可在电脑和手机之间自动共享和合并记账数据。数据会在本机加密后再上传。</p>
+      <p class="sync-desc">在电脑上创建同步空间，然后用另一台设备打开同步链接，即可在电脑和手机之间自动共享和合并记账数据；隐藏收入状态和隐藏密码也会一起同步。所有内容都会在本机加密后再上传。</p>
       <button type="button" class="btn primary" id="btnCreateSync" style="width:100%;padding:11px">创建同步空间</button>
       <details class="sync-join">
         <summary>已有同步链接？在另一台设备上加入</summary>
@@ -2878,7 +2878,8 @@ const state = {
   pieMonth: null,
   hideIncome: false,
   incomePasswordHash: '',
-  incomePasswordSalt: ''
+  incomePasswordSalt: '',
+  incomePrivacyUpdatedAt: 0
 };
 
 let ymPickerTarget = null;
@@ -2922,10 +2923,24 @@ function loadState(){
     state.incomePasswordHash = hasPassword ? p.hash : '';
     state.incomePasswordSalt = hasPassword ? p.salt : '';
     state.hideIncome = !!(hasPassword && p.hidden);
+    state.incomePrivacyUpdatedAt = hasPassword
+      ? (Number(p.updatedAt) || Date.now())
+      : 0;
+    if(hasPassword && !(Number(p.updatedAt) > 0)){
+      try{
+        localStorage.setItem(INCOME_PRIVACY_KEY, JSON.stringify({
+          hidden: state.hideIncome,
+          hash: state.incomePasswordHash,
+          salt: state.incomePasswordSalt,
+          updatedAt: state.incomePrivacyUpdatedAt
+        }));
+      }catch(e){}
+    }
   }catch(e){
     state.incomePasswordHash = '';
     state.incomePasswordSalt = '';
     state.hideIncome = false;
+    state.incomePrivacyUpdatedAt = 0;
   }
 }
 
@@ -2945,16 +2960,26 @@ function persist(){
   ledgerSync.schedulePush();
 }
 
-function saveIncomePrivacy(){
+function writeIncomePrivacyLocal(){
   try{
     localStorage.setItem(INCOME_PRIVACY_KEY, JSON.stringify({
       hidden: !!state.hideIncome,
       hash: state.incomePasswordHash || '',
-      salt: state.incomePasswordSalt || ''
+      salt: state.incomePasswordSalt || '',
+      updatedAt: Number(state.incomePrivacyUpdatedAt) || 0
     }));
+    return true;
   }catch(e){
+    return false;
+  }
+}
+
+function saveIncomePrivacy(){
+  state.incomePrivacyUpdatedAt = Math.max(Date.now(), (Number(state.incomePrivacyUpdatedAt) || 0) + 1);
+  if(!writeIncomePrivacyLocal()){
     alert('无法保存隐藏收入设置，请检查浏览器存储权限');
   }
+  ledgerSync.schedulePush();
 }
 
 function incomePrivacyHasPassword(){
@@ -3021,7 +3046,7 @@ function renderIncomePrivacySettings(){
   const passwordDesc = $('#incomePasswordSettingDesc');
   if(title) title.textContent = incomePrivacyHasPassword() ? '修改隐藏收入密码' : '设置隐藏收入密码';
   if(passwordDesc) passwordDesc.textContent = incomePrivacyHasPassword()
-    ? '已设置；开启或关闭隐藏收入时需要验证密码'
+    ? '已设置；开关需验证密码，并随同步空间同步'
     : '尚未设置；首次开启隐藏收入时会要求设置密码';
 }
 
@@ -3135,15 +3160,15 @@ function openIncomePasswordModal(mode){
     if(hasPassword){
       title.textContent = state.hideIncome ? '关闭隐藏收入' : '开启隐藏收入';
       intro.textContent = state.hideIncome
-        ? '请输入密码，验证通过后将重新显示收入。密码只保存在本机，请牢记。'
-        : '请输入密码，验证通过后将隐藏收入，界面和导出都不再显示收入。密码只保存在本机，请牢记。';
+        ? '请输入密码，验证通过后将重新显示收入。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。'
+        : '请输入密码，验证通过后将隐藏收入，界面和导出都不再显示收入。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。';
       currentBlock.hidden = false;
       newBlock.hidden = true;
       confirmBlock.hidden = true;
       submit.textContent = state.hideIncome ? '确认关闭' : '确认开启';
     }else{
       title.textContent = '设置密码并开启隐藏收入';
-      intro.textContent = '首次使用需要设置密码（至少 4 位）。设置成功后立即隐藏收入，界面和导出都不再显示收入。密码只保存在本机，请牢记。';
+      intro.textContent = '首次使用需要设置密码（至少 4 位）。设置成功后立即隐藏收入，界面和导出都不再显示收入。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。';
       currentBlock.hidden = true;
       newBlock.hidden = false;
       confirmBlock.hidden = false;
@@ -3151,14 +3176,14 @@ function openIncomePasswordModal(mode){
     }
   }else if(hasPassword){
     title.textContent = '修改隐藏收入密码';
-    intro.textContent = '请输入当前密码，并设置一个新密码。密码只保存在本机，请牢记。';
+    intro.textContent = '请输入当前密码，并设置一个新密码。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。';
     currentBlock.hidden = false;
     newBlock.hidden = false;
     confirmBlock.hidden = false;
     submit.textContent = '保存新密码';
   }else{
     title.textContent = '设置隐藏收入密码';
-    intro.textContent = '设置后，开启或关闭隐藏收入时都需要输入这个密码。密码只保存在本机，请牢记。';
+    intro.textContent = '设置后，开启或关闭隐藏收入时都需要输入这个密码。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。';
     currentBlock.hidden = true;
     newBlock.hidden = false;
     confirmBlock.hidden = false;
@@ -3390,6 +3415,18 @@ const ledgerSync = (function(){
     }
     return out;
   }
+  function normalizeIncomePrivacy(p){
+    if(!p || typeof p !== 'object') return { hidden:false, hash:'', salt:'', updatedAt:0 };
+    const hash = typeof p.hash === 'string' ? p.hash : '';
+    const salt = typeof p.salt === 'string' ? p.salt : '';
+    const hasPassword = !!(hash && salt);
+    return {
+      hidden: !!(hasPassword && p.hidden),
+      hash: hasPassword ? hash : '',
+      salt: hasPassword ? salt : '',
+      updatedAt: hasPassword ? (Number(p.updatedAt) || 0) : 0
+    };
+  }
   function normalizeRecord(r){
     if(!isValidRecord(r) || typeof r.id !== 'string' || !r.id) return null;
     return {
@@ -3419,7 +3456,8 @@ const ledgerSync = (function(){
       categories: normalizeCategories(p.categories),
       categoriesUpdatedAt: Number(p.categoriesUpdatedAt) || 0,
       appName: typeof p.appName === 'string' ? p.appName : '小胡记账',
-      appNameUpdatedAt: Number(p.appNameUpdatedAt) || 0
+      appNameUpdatedAt: Number(p.appNameUpdatedAt) || 0,
+      incomePrivacy: normalizeIncomePrivacy(p.incomePrivacy)
     };
   }
   function localPayload(){
@@ -3433,7 +3471,13 @@ const ledgerSync = (function(){
       categories: normalizeCategories(state.categories),
       categoriesUpdatedAt: Number(state.categoriesUpdatedAt) || 0,
       appName: state.appName || '小胡记账',
-      appNameUpdatedAt: Number(state.appNameUpdatedAt) || 0
+      appNameUpdatedAt: Number(state.appNameUpdatedAt) || 0,
+      incomePrivacy: {
+        hidden: !!state.hideIncome,
+        hash: state.incomePasswordHash || '',
+        salt: state.incomePasswordSalt || '',
+        updatedAt: Number(state.incomePrivacyUpdatedAt) || 0
+      }
     };
   }
   function digest(payload){
@@ -3447,7 +3491,9 @@ const ledgerSync = (function(){
       expense: p.categories.expense.slice().sort()
     };
     return JSON.stringify([records, tombstones, categories,
-      p.categoriesUpdatedAt, p.appName, p.appNameUpdatedAt]);
+      p.categoriesUpdatedAt, p.appName, p.appNameUpdatedAt,
+      p.incomePrivacy.hidden, p.incomePrivacy.hash,
+      p.incomePrivacy.salt, p.incomePrivacy.updatedAt]);
   }
   function recordTieKey(r){
     return JSON.stringify([r.type, r.category, r.amount, r.date, r.note || '']);
@@ -3502,6 +3548,19 @@ const ledgerSync = (function(){
     }else if(r.appNameUpdatedAt === appNameUpdatedAt && r.appNameUpdatedAt > 0){
       if(r.appName > appName) appName = r.appName;
     }
+    let incomePrivacy = local.incomePrivacy;
+    if(r.incomePrivacy.updatedAt > incomePrivacy.updatedAt){
+      incomePrivacy = r.incomePrivacy;
+    }else if(r.incomePrivacy.updatedAt === incomePrivacy.updatedAt
+      && r.incomePrivacy.updatedAt > 0){
+      const localKey = JSON.stringify([
+        incomePrivacy.hidden, incomePrivacy.hash, incomePrivacy.salt
+      ]);
+      const remoteKey = JSON.stringify([
+        r.incomePrivacy.hidden, r.incomePrivacy.hash, r.incomePrivacy.salt
+      ]);
+      if(remoteKey > localKey) incomePrivacy = r.incomePrivacy;
+    }
 
     const cutoff = Date.now() - 90 * 24 * 3600 * 1000;
     Object.keys(tombstones).forEach(function(id){
@@ -3514,6 +3573,10 @@ const ledgerSync = (function(){
     state.categoriesUpdatedAt = Math.max(local.categoriesUpdatedAt, r.categoriesUpdatedAt);
     state.appName = appName;
     state.appNameUpdatedAt = Math.max(local.appNameUpdatedAt, r.appNameUpdatedAt);
+    state.incomePasswordHash = incomePrivacy.hash;
+    state.incomePasswordSalt = incomePrivacy.salt;
+    state.incomePrivacyUpdatedAt = incomePrivacy.updatedAt;
+    state.hideIncome = !!(incomePrivacy.hidden && incomePrivacy.hash && incomePrivacy.salt);
 
     const after = digest(localPayload());
     return { changed: before !== after };
@@ -3793,6 +3856,8 @@ const ledgerSync = (function(){
     try{ result = mergeRemote(remote); }catch(e){ return; }
     if(result.changed){
       saveLocalState();
+      writeIncomePrivacyLocal();
+      applyIncomePrivacyUI();
       renderAll();
     }
     const after = digest(localPayload());
