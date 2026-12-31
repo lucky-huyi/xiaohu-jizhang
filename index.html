@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="小胡记账">
-<meta name="theme-color" content="#F5F6F8">
+<meta name="theme-color" content="#F4F0E8">
 <meta name="format-detection" content="telephone=no">
 
 <link rel="icon" type="image/svg+xml"
@@ -17,23 +17,24 @@
   href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%23FF6900'/%3E%3Crect x='45' y='35' width='90' height='110' rx='12' fill='%23ffffff'/%3E%3Crect x='62' y='58' width='56' height='8' rx='4' fill='%23FF6900'/%3E%3Crect x='62' y='82' width='40' height='8' rx='4' fill='%23FFD0A8'/%3E%3Crect x='62' y='106' width='50' height='8' rx='4' fill='%23FFD0A8'/%3E%3C/svg%3E">
 
 <style>
-/* ===== 小米 / HyperOS 风格视觉主题 ===== */
+/* ===== 暖纸账簿视觉主题 ===== */
 :root{
-  --mi-orange:#FF6900;
-  --mi-orange-2:#FF8A1F;
-  --mi-orange-3:#FF5E00;
-  --mi-orange-soft:#FFF3E8;
-  --mi-bg:#F5F6F8;
-  --mi-card:#FFFFFF;
-  --mi-text:#191B1F;
-  --mi-text-2:#666B73;
-  --mi-text-3:#989DA5;
-  --mi-line:#F0F1F3;
-  --mi-green:#00A86B;
-  --mi-red:#FF4D4F;
-  --mi-shadow:0 6px 24px rgba(17,24,39,.05);
-  --mi-shadow-sm:0 4px 18px rgba(17,24,39,.04);
-  --mi-gradient:linear-gradient(135deg,#FF8A1F 0%,#FF5E00 100%);
+  --mi-orange:#B4512A;
+  --mi-orange-2:#C9653B;
+  --mi-orange-3:#94401F;
+  --mi-orange-soft:#F4E5D8;
+  --mi-bg:#F4F0E8;
+  --mi-card:#FFFDF8;
+  --mi-text:#2B251F;
+  --mi-text-2:#71675D;
+  --mi-text-3:#9B9185;
+  --mi-line:#E9E1D5;
+  --mi-green:#2F7C5A;
+  --mi-red:#B84A3D;
+  --mi-shadow:0 1px 2px rgba(60,45,28,.035);
+  --mi-shadow-sm:0 1px 2px rgba(60,45,28,.03);
+  --mi-gradient:#B4512A;
+  --appbar-h:58px;
 }
 
 *{box-sizing:border-box}
@@ -46,18 +47,16 @@ html{
 }
 body{
   margin:0;
-  background:
-    radial-gradient(1100px 420px at 50% -190px,#FFE4CE 0%,rgba(255,228,206,0) 68%),
-    var(--mi-bg);
+  background:var(--mi-bg);
   color:var(--mi-text);
   font-family:"MiSans","HarmonyOS Sans SC","PingFang SC","Helvetica Neue",system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased;
-  padding-top:env(safe-area-inset-top, 0);
+  padding-top:0;
   padding-bottom:env(safe-area-inset-bottom, 0);
   overscroll-behavior-y:none;
   line-height:1.5;
 }
-::selection{background:rgba(255,105,0,.18);color:#111}
+::selection{background:rgba(180,81,42,.16);color:#2B251F}
 
 input, select, textarea, button{
   -webkit-appearance:none;
@@ -1661,13 +1660,474 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
   .ledger-expense .value.income{font-size:22px}
 }
 
+/* ===== 暖纸账簿 · 视觉精修 ===== */
+.topbar{
+  position:fixed;
+  inset:0 0 auto 0;
+  z-index:45;
+  display:flex;
+  align-items:center;
+  height:calc(var(--appbar-h) + env(safe-area-inset-top, 0px));
+  margin:0;
+  padding:env(safe-area-inset-top, 0px) 0 0;
+  background:var(--mi-bg);
+  border-bottom:1px solid #E4DACB;
+  box-shadow:none;
+}
+.topbar h1{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  max-width:920px;
+  height:var(--appbar-h);
+  margin:0 auto;
+  padding:0 calc(18px + env(safe-area-inset-right, 0px)) 0 calc(18px + env(safe-area-inset-left, 0px));
+  font-family:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC","SimSun",serif;
+  font-size:21px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:.08em;
+  text-align:left;
+  color:#2B251F;
+}
+.topbar h1 .app-title-text{
+  min-width:0;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.topbar h1::before{
+  content:"";
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--mi-orange);
+  flex:none;
+  margin-top:1px;
+}
+.topbar h1::after{display:none}
+.container{
+  padding-top:calc(var(--appbar-h) + env(safe-area-inset-top, 0px) + 18px);
+  padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px));
+}
+
+.panel{
+  background:var(--mi-card);
+  border:1px solid #E5DCCF;
+  border-radius:18px;
+  padding:18px;
+  box-shadow:none;
+}
+.panel h2{
+  gap:0;
+  margin:0 0 14px;
+  font-size:17px;
+  font-weight:700;
+  letter-spacing:.01em;
+  color:var(--mi-text);
+}
+.panel h2::before{display:none}
+.panel-head{margin-bottom:14px}
+#page-stats .panel + .panel,
+#page-compare .panel + .panel{margin-top:14px}
+
+.summary{gap:10px;margin-bottom:16px}
+.card{
+  gap:6px;
+  padding:16px 18px;
+  border:1px solid #EAE1D4;
+  border-radius:14px;
+  background:#FAF6EE;
+  box-shadow:none;
+}
+.card .label{font-size:12px;color:#8C8173}
+.card .value{font-weight:700;color:var(--mi-text)}
+#page-stats .summary .card:first-child{
+  background:#F5EADD;
+  border-color:#E7D4C2;
+}
+#page-stats .summary .card:first-child .label{color:#886A52}
+
+.btn{
+  border-radius:12px;
+  background:#EDE5D9;
+  color:#3B332B;
+  box-shadow:none;
+  transition:background .18s, color .18s, border-color .18s;
+}
+.btn:hover{background:#E5DACB}
+.btn.primary{
+  background:var(--mi-orange);
+  color:#FFFDF8;
+  box-shadow:none;
+}
+.btn.primary:hover{
+  background:var(--mi-orange-3);
+  filter:none;
+}
+.btn.small{border-radius:10px}
+.btn.danger{background:#F4E4DF;color:var(--mi-red)}
+.btn.danger:hover{background:#EED7D1}
+
+.type-switch{
+  padding:4px;
+  border-radius:14px;
+  background:#F0E8DC;
+}
+.type-btn{
+  border-radius:10px;
+  color:#7D7265;
+}
+.type-btn.active{box-shadow:0 1px 3px rgba(61,45,28,.08)}
+
+input[type=text],input[type=number],input[type=date],select{
+  border-color:#E5DCCF;
+  border-radius:12px;
+  background-color:#FBF7F0;
+  color:var(--mi-text);
+}
+input:focus,select:focus{
+  border-color:var(--mi-orange-2);
+  background-color:#FFFDF8;
+  box-shadow:0 0 0 3px rgba(180,81,42,.13);
+}
+::placeholder{color:#AA9F90}
+form label,.field-label{color:#817567}
+
+.export-type-btn,.mbar-tg,.cmp-type-btn,.year-cmp-btn{
+  border-color:#E5DBCE;
+  border-radius:10px;
+  background:#F7F1E8;
+  color:#756A5D;
+}
+.export-type-btn:hover,.mbar-tg:hover,.cmp-type-btn:hover,.year-cmp-btn:hover{
+  border-color:#DDC7B4;
+  background:var(--mi-orange-soft);
+  color:var(--mi-orange);
+}
+.export-type-btn.active{
+  border-color:var(--mi-orange);
+  background:var(--mi-orange);
+  color:#FFFDF8;
+  box-shadow:none;
+}
+.mbar-tg.active[data-mbar-type=income],
+.cmp-type-btn.active[data-cmp-type=income],
+.year-cmp-btn.active[data-year-cmp-type=income]{
+  border-color:#CFE1D4;
+  background:#ECF3ED;
+  color:var(--mi-green);
+}
+.mbar-tg.active[data-mbar-type=expense],
+.cmp-type-btn.active[data-cmp-type=expense],
+.year-cmp-btn.active[data-year-cmp-type=expense]{
+  border-color:#E8CEC8;
+  background:#F6E7E2;
+  color:var(--mi-red);
+}
+
+.ym-button{
+  border-color:#E5DBCE;
+  border-radius:12px;
+  background:#F8F2E9;
+  box-shadow:none;
+}
+.ym-button:hover{
+  border-color:#DCC7B4;
+  background:#FCF7F0;
+}
+.ym-button:focus-visible{
+  border-color:var(--mi-orange-2);
+  box-shadow:0 0 0 3px rgba(180,81,42,.13);
+}
+.ym-year{color:#8C8173}
+.ym-month{color:var(--mi-text)}
+
+.ledger-overview{
+  padding:20px 22px;
+  border:1px solid #9E431F;
+  border-radius:18px;
+  background:#A94A24;
+  box-shadow:none;
+}
+.ledger-overview::before,
+.ledger-overview::after{display:none}
+.ledger-overview .ym-button{
+  border-color:#F8EEDF;
+  border-radius:12px;
+  background:#F8EEDF;
+  box-shadow:none;
+}
+.ledger-overview .ym-button:hover{
+  border-color:#FFF8EE;
+  background:#FFF8EE;
+}
+.ledger-overview .ym-button:focus-visible{
+  border-color:#FFF8EE;
+  box-shadow:0 0 0 3px rgba(255,248,238,.28);
+}
+.ledger-overview .ym-year{color:#9A6C52}
+.ledger-overview .ym-month{color:#2E251D}
+.ledger-overview-divider{background:rgba(255,246,235,.28)}
+.ledger-expense .label{color:#F3D6C3}
+.ledger-expense .value,
+.ledger-expense .value.expense,
+.ledger-expense .value.income{
+  color:#FFF9F0;
+  font-weight:700;
+  text-shadow:none;
+}
+
+.year-header:hover,.month-header:hover,.day-header:hover,.item:hover{background:#FAF6EF}
+.month,.day,.item{border-bottom-color:#F0E9DE}
+.year-summary,.month-summary,.day-summary{
+  background:#F5EFE5;
+  color:#8A7D6D;
+}
+.cat-name{color:#2B251F}
+.note{color:#A09586}
+.item.editing{background:#FBF1E5}
+.item.editing select.edit-cat,
+.item.editing .edit-amt{background:#FFFDF8}
+.dot{box-shadow:none}
+.empty{color:#A09586}
+.caret{color:#C0B3A2}
+
+#page-settings .panel h2{
+  padding:0 4px 12px;
+  font-size:18px;
+  letter-spacing:.02em;
+}
+.settings-list{
+  padding:2px 4px;
+  border:1px solid #E5DCCF;
+  border-radius:18px;
+  background:var(--mi-card);
+  box-shadow:none;
+}
+.setting-item{
+  padding:14px 8px;
+  border-bottom-color:#F0E8DC;
+}
+.setting-item:hover{background:#FAF6EF}
+.setting-item::before{
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:#F3ECE1;
+  color:#866247;
+  font-size:15px;
+}
+#btnOpenAppName::before,
+#btnOpenSync::before,
+#btnOpenCatModal::before,
+#btnImportExcel::before,
+#btnOpenExport::before{
+  background:#F3ECE1;
+  color:#866247;
+}
+#btnClearData::before{
+  background:#F4E5E0;
+  color:var(--mi-red);
+}
+.setting-item.danger:hover{background:#FBF3EF}
+.setting-title{color:var(--mi-text);font-size:15.5px}
+.setting-desc{color:#958A7C}
+.setting-arrow{color:#C2B5A3}
+
+.modal-backdrop{background:rgba(39,30,21,.44)}
+.modal-dialog{
+  border:1px solid #E4DACB;
+  border-radius:20px;
+  background:var(--mi-card);
+  box-shadow:0 18px 48px rgba(42,32,20,.18);
+}
+.modal-head h2{color:var(--mi-text)}
+.modal-close{
+  background:#F1E9DE;
+  color:#7A6E60;
+}
+.modal-close:hover{
+  background:var(--mi-orange-soft);
+  color:var(--mi-orange);
+}
+
+.cat-option{
+  border-color:#E6DDD0;
+  border-radius:10px;
+  background:#FAF6EF;
+  color:#51463C;
+}
+.cat-option:hover{
+  border-color:#DDC7B4;
+  background:var(--mi-orange-soft);
+  color:var(--mi-orange);
+}
+.cat-option.active{
+  border-color:#DCC0A8;
+  background:var(--mi-orange-soft);
+  color:var(--mi-orange);
+  box-shadow:none;
+}
+.cat-empty{
+  border-color:#DED3C3;
+  border-radius:12px;
+  color:#A09586;
+}
+.date-field{
+  border-color:#E5DCCF;
+  border-radius:12px;
+  background:#FBF7F0;
+}
+.date-field:hover{
+  border-color:#DDC7B4;
+  background:#FCF7F0;
+}
+.date-field:focus-visible{
+  border-color:var(--mi-orange-2);
+  box-shadow:0 0 0 3px rgba(180,81,42,.13);
+}
+.ym-picker-field select{
+  border-color:#E5DCCF;
+  border-radius:12px;
+  background-color:#FBF7F0;
+}
+.export-actions .btn,
+form .btn,
+.name-actions .btn,
+.clear-actions .btn,
+.action-list .btn{border-radius:12px}
+.export-hint,.export-compare-desc,.export-type-label{color:#918678}
+.export-compare-box{border-top-color:#F0E8DC}
+.export-compare-title::before{display:none}
+.action-info{color:#5F5448}
+
+.range-row span,.day-summary,.bar-val,.mbar-label,.mbar-legend,
+.chart-group h3,.pie-hole .lbl{color:#94897A}
+.bar-track{background:#F0E8DC;border-radius:4px}
+.bar-fill{border-radius:4px}
+.bar-fill.expense,.mbar.expense{background:var(--mi-red)}
+.bar-fill.income,.mbar.income{background:var(--mi-green)}
+.bar-name{color:#51463C}
+.mbar{border-radius:3px 3px 2px 2px}
+.pie-hole{background:var(--mi-card)}
+.pie-hole .val{color:var(--mi-text);font-weight:700}
+
+.cmp-wrap{border-radius:12px}
+.cmp-table th,.cmp-table td{border-bottom-color:#F0E9DE}
+.cmp-table thead th{background:#F8F2E9;color:#8B7F70}
+.cmp-table tbody th{color:#51463C}
+.cmp-table .muted{color:#C9BDAE}
+.cmp-table .total{color:var(--mi-text)}
+.cmp-table .sum-row th,.cmp-table .sum-row td{background:#F9EFE4;color:var(--mi-text)}
+.ms-panel{
+  border:1px solid #E5DCCF;
+  border-radius:14px;
+  background:var(--mi-card);
+  box-shadow:0 10px 28px rgba(52,38,22,.13);
+}
+.ms-panel label{color:#51463C}
+.ms-panel label:hover{background:#FAF6EF}
+
+.sub-title{
+  margin:18px 0 12px;
+  color:var(--mi-text);
+}
+.sub-title::before{display:none}
+
+.tabs.bottom-nav{
+  left:50%;
+  bottom:0;
+  transform:translateX(-50%);
+  width:min(100%,620px);
+  padding:6px calc(12px + env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+  border:1px solid #E4DACB;
+  border-bottom:none;
+  border-radius:20px 20px 0 0;
+  background:var(--mi-card);
+  box-shadow:0 -3px 14px rgba(58,43,26,.06);
+}
+.tabs.bottom-nav .tab{
+  min-height:50px;
+  gap:4px;
+  padding:6px 4px;
+  border-radius:12px;
+  background:transparent;
+  color:#8F8578;
+  box-shadow:none;
+}
+.tabs.bottom-nav .tab:hover{
+  background:#F8F1E7;
+  color:var(--mi-orange);
+}
+.tabs.bottom-nav .tab.active{
+  background:var(--mi-orange-soft);
+  color:var(--mi-orange-3);
+  box-shadow:none;
+}
+.tabs.bottom-nav .tab svg{stroke-width:1.7}
+.nav-fab{
+  flex-basis:56px;
+  width:56px;
+  height:56px;
+  min-width:56px;
+  min-height:56px;
+  margin:-27px 3px 0;
+  border:3px solid var(--mi-card);
+  background:var(--mi-orange);
+  box-shadow:0 4px 12px rgba(70,38,20,.18);
+}
+.nav-fab:hover{
+  transform:translateY(-1px);
+  background:var(--mi-orange-2);
+  filter:none;
+}
+.nav-fab-plus{font-size:32px}
+
+@media (max-width: 600px){
+  .topbar h1{
+    padding:0 calc(14px + env(safe-area-inset-right, 0px)) 0 calc(14px + env(safe-area-inset-left, 0px));
+    font-size:20px;
+  }
+  .container{
+    padding-top:calc(var(--appbar-h) + env(safe-area-inset-top, 0px) + 16px);
+    padding-bottom:calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+  .panel{padding:16px;border-radius:16px}
+  .panel h2{font-size:16px;margin-bottom:12px}
+  .panel-head{margin-bottom:12px}
+  .card{padding:14px 15px}
+  .ledger-overview{padding:16px;gap:12px;margin-bottom:14px;border-radius:16px}
+  .ledger-overview .ym-button{min-width:84px;padding:8px 11px;border-radius:11px}
+  .ledger-overview-divider{height:42px}
+  .settings-list{padding:2px 4px;border-radius:16px}
+  .setting-item{padding:13px 8px;min-height:62px;gap:12px}
+  .setting-item::before{width:36px;height:36px;border-radius:10px}
+  .modal-dialog{
+    border-radius:22px 22px 0 0;
+    padding:24px calc(16px + env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px));
+  }
+  .modal-dialog::before{background:#DCD0BF}
+  .tabs.bottom-nav{
+    border-left:none;
+    border-right:none;
+    border-radius:18px 18px 0 0;
+  }
+}
+
+@media (max-width: 380px){
+  .topbar h1{font-size:19px}
+  .ledger-overview{padding:14px 13px;gap:10px}
+  .ledger-overview .ym-button{min-width:80px;padding:7px 10px}
+}
 </style>
 </head>
 <body>
 <div class="container">
 
   <header class="topbar">
-    <h1>小胡记账</h1>
+    <h1><span class="app-title-text" id="appTitleText">小胡记账</span></h1>
   </header>
 
   <!-- ================= 记账页 ================= -->
@@ -2312,8 +2772,8 @@ const DEFAULT_CATEGORIES = {
   expense: ['餐饮','交通','购物','居住','娱乐','医疗','教育','其他支出']
 };
 
-const PIE_COLORS = ['#3b82f6','#ef4444','#f59e0b','#10b981','#8b5cf6','#ec4899',
-  '#14b8a6','#f97316','#6366f1','#84cc16','#06b6d4','#eab308','#a855f7','#f43f5e'];
+const PIE_COLORS = ['#B4512A','#C98A58','#C9A84B','#7B9A6C','#4F827C','#6A83A2',
+  '#9A7184','#B6756F','#A28A63','#8C9A75','#CB8C67','#7D909B','#92745A','#BBA77A'];
 
 const state = {
   categories: { income: [], expense: [] },
@@ -2423,7 +2883,8 @@ function visibleRecords(){
 function applyAppName(){
   const name = String(state.appName || '').trim() || '小胡记账';
   document.title = name;
-  const heading = document.querySelector('.topbar h1');
+  const heading = document.querySelector('.topbar h1 .app-title-text') ||
+    document.querySelector('.topbar h1');
   if(heading) heading.textContent = name;
   const meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
   if(meta) meta.setAttribute('content', name);
