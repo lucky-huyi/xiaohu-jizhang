@@ -204,7 +204,7 @@ input:focus,select:focus{
 .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
 #page-ledger .summary{grid-template-columns:1fr}
 #page-stats .summary{grid-template-columns:1fr 1fr}
-#page-stats .summary .card:first-child{grid-column:1 / -1}
+#page-stats .summary > .card:first-child{grid-column:1 / -1}
 .card{
   background:#fff;
   border-radius:22px;
@@ -268,11 +268,11 @@ input:focus,select:focus{
   font-size:32px;
   text-shadow:0 1px 2px rgba(0,0,0,.06);
 }
-#page-stats .summary .card:first-child{
+#page-stats .summary > .card:first-child{
   background:linear-gradient(135deg,#FFF9F2 0%,#FFEEDD 100%);
   border-color:#FFE2C7;
 }
-#page-stats .summary .card:first-child .label{color:#A27142}
+#page-stats .summary > .card:first-child .label{color:#A27142}
 
 /* 面板 */
 .panel{
@@ -1707,11 +1707,11 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
 }
 .card .label{font-size:12px;color:#8C8173}
 .card .value{font-weight:700;color:var(--mi-text)}
-#page-stats .summary .card:first-child{
+#page-stats .summary > .card:first-child{
   background:#F5EADD;
   border-color:#E7D4C2;
 }
-#page-stats .summary .card:first-child .label{color:#886A52}
+#page-stats .summary > .card:first-child .label{color:#886A52}
 
 .btn{
   border-radius:12px;
@@ -2155,7 +2155,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
 /* ===== 类别对比对齐与预算页 ===== */
 .cmp-table thead th:first-child{text-align:left}
 
-.budget-mode-btn,.budget-edit-mode-btn{
+.budget-edit-mode-btn{
   padding:8px 14px;
   border:none;
   border-radius:10px;
@@ -2168,7 +2168,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
   min-height:38px;
   transition:background .18s, color .18s, box-shadow .18s;
 }
-.budget-mode-btn.active,.budget-edit-mode-btn.active{
+.budget-edit-mode-btn.active{
   background:#FFFDF8;
   color:var(--mi-orange-3);
   font-weight:700;
@@ -2310,6 +2310,53 @@ body.hide-income [data-export-type="income"]{display:none!important}
   background:var(--mi-card);
 }
 
+/* ===== 统计年月与收入/支出合并 ===== */
+.summary-others{display:contents}
+#page-stats .summary .stat-overview-card{
+  flex-direction:row;
+  align-items:center;
+  gap:14px;
+  padding:16px 18px;
+}
+.stat-overview-divider{
+  flex:none;
+  width:1px;
+  height:46px;
+  border-radius:1px;
+  background:#E1D2C1;
+}
+.stat-overview-total{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+#page-stats .summary .stat-overview-card .label{
+  font-size:12px;
+  font-weight:600;
+  color:#886A52;
+}
+#page-stats .summary .stat-overview-card .value{
+  font-size:clamp(20px,5.8vw,26px);
+  line-height:1.2;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+#page-stats .summary.income-hidden .stat-overview-card .label{color:#8C8173}
+.stat-overview-card .ym-button{
+  flex:none;
+  background:#FFFDF8;
+  border-color:#E7D8C5;
+}
+.stat-overview-card .ym-button:hover{
+  background:#FFF8F0;
+  border-color:#DCC7B4;
+}
+.budget-period-head{justify-content:flex-start;margin-bottom:12px}
+.budget-period-head .cmp-tools{width:auto;gap:0}
+.budget-ym-tools .ym-button{flex:0 0 auto;width:auto}
+
 @media (max-width: 600px){
   .budget-total{padding:14px;border-radius:14px}
   .budget-total-value{font-size:26px}
@@ -2321,6 +2368,14 @@ body.hide-income [data-export-type="income"]{display:none!important}
     margin:0 -16px calc(-22px - env(safe-area-inset-bottom, 0px));
     padding:12px 16px calc(22px + env(safe-area-inset-bottom, 0px));
   }
+  #page-stats .summary .stat-overview-card{
+    gap:11px;
+    padding:14px 15px;
+  }
+  .stat-overview-divider{height:44px}
+  #page-stats .summary .stat-overview-card .value{font-size:clamp(19px,5.6vw,24px)}
+  .stat-overview-card .ym-button{min-width:84px;padding:8px 11px;border-radius:14px}
+  .stat-overview-card .ym-month{font-size:18px}
 }
 </style>
 </head>
@@ -2356,16 +2411,20 @@ body.hide-income [data-export-type="income"]{display:none!important}
   <!-- ================= 统计页 ================= -->
   <section class="page" id="page-stats" hidden>
     <div class="panel">
-      <div class="panel-head">
-        <h2 id="statTitle">按自然年统计</h2>
-        <div class="cmp-tools">
+      <div class="summary" id="statYearSummary">
+        <div class="card stat-overview-card">
           <button type="button" class="ym-button" id="btnStatsYm" aria-label="选择年份和月份">
             <span class="ym-year" id="statsYmYear">2026年</span>
             <span class="ym-month" id="statsYmMonth">全年</span>
           </button>
+          <span class="stat-overview-divider" aria-hidden="true"></span>
+          <div class="stat-overview-total">
+            <span class="label" id="statOverviewLabel">收入</span>
+            <span class="value income" id="statOverviewValue">¥0.00</span>
+          </div>
         </div>
+        <div class="summary-others" id="statYearSummaryOthers"></div>
       </div>
-      <div class="summary" id="statYearSummary"></div>
       <h3 class="sub-title" id="statMonthlyTitle">月度收支</h3>
       <div class="mbar-toggles" id="mbarToggles">
         <button class="mbar-tg active" type="button" data-mbar-type="income">收入</button>
@@ -2457,13 +2516,12 @@ body.hide-income [data-export-type="income"]{display:none!important}
     </div>
 
     <div class="panel">
-      <div class="panel-head">
-        <h2>自然年 / 自然月预算</h2>
-        <div class="cmp-tools budget-mode-tools">
-          <div class="type-switch budget-mode-switch" style="margin:0;width:180px">
-            <button class="budget-mode-btn active" data-budget-mode="year" type="button">自然年</button>
-            <button class="budget-mode-btn" data-budget-mode="month" type="button">自然月</button>
-          </div>
+      <div class="panel-head budget-period-head">
+        <div class="cmp-tools budget-ym-tools">
+          <button type="button" class="ym-button" id="btnBudgetYm" aria-label="选择预算年份和月份">
+            <span class="ym-year" id="budgetYmYear">2026年</span>
+            <span class="ym-month" id="budgetYmMonth">全年</span>
+          </button>
         </div>
       </div>
       <p class="budget-note" id="budgetPeriodNote"></p>
@@ -2752,7 +2810,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
       <h2 id="budgetAdjustTitle">预算调整</h2>
       <button type="button" class="modal-close" id="btnCloseBudgetAdjust" aria-label="关闭">✕</button>
     </div>
-    <p class="password-intro">每月预算用于当前累计预算和自然月预算；每年预算用于自然年预算。两项分别保存，互不影响。</p>
+    <p class="password-intro">每月预算用于累计预算和单月预算；每年预算用于全年预算。两项分别保存，互不影响。</p>
     <div class="type-switch budget-edit-switch">
       <button class="budget-edit-mode-btn active" data-budget-edit-mode="month" type="button">每月预算</button>
       <button class="budget-edit-mode-btn" data-budget-edit-mode="year" type="button">每年预算</button>
@@ -3119,7 +3177,8 @@ const state = {
   actionRecordId: null,
   categoryChangeId: null,
   page: 'ledger',
-  budgetMode: 'year',
+  budgetYear: String(new Date().getFullYear()),
+  budgetMonth: pad2(new Date().getMonth() + 1),
   budgetMonthly: Object.assign({}, DEFAULT_BUDGET_MONTHLY),
   budgetAnnual: Object.assign({}, DEFAULT_BUDGET_ANNUAL),
   budgetUpdatedAt: 0,
@@ -5087,13 +5146,23 @@ function renderYmPicker(){
 }
 
 function openYmPicker(target){
-  ymPickerTarget = target === 'stats' ? 'stats' : 'ledger';
+  ymPickerTarget = target === 'stats' ? 'stats'
+    : target === 'budget' ? 'budget' : 'ledger';
   if(ymPickerTarget === 'stats'){
     const years = getYears();
     if(!state.statYear || !years.includes(String(state.statYear))) state.statYear = years[0];
     ymPickerYear = String(state.statYear);
     ymPickerMonth = state.statMonth || 'all';
     $('#ymPickerTitle').textContent = '选择统计年月';
+  }else if(ymPickerTarget === 'budget'){
+    const years = getYears();
+    if(!state.budgetYear || !years.includes(String(state.budgetYear))) state.budgetYear = years[0];
+    if(state.budgetMonth !== 'all' && !/^(0[1-9]|1[0-2])$/.test(String(state.budgetMonth))){
+      state.budgetMonth = pad2(new Date().getMonth() + 1);
+    }
+    ymPickerYear = String(state.budgetYear);
+    ymPickerMonth = state.budgetMonth;
+    $('#ymPickerTitle').textContent = '选择预算年月';
   }else{
     ymPickerYear = state.yearFilter;
     ymPickerMonth = state.monthFilter;
@@ -5122,6 +5191,15 @@ function confirmYmPicker(){
       /^(0[1-9]|1[0-2])$/.test(ymPickerMonth)) ? ymPickerMonth : 'all';
     closeYmPicker();
     renderStats();
+    return;
+  }
+  if(target === 'budget'){
+    const years = getYears();
+    state.budgetYear = years.includes(ymPickerYear) ? ymPickerYear : years[0];
+    state.budgetMonth = (ymPickerMonth === 'all' ||
+      /^(0[1-9]|1[0-2])$/.test(ymPickerMonth)) ? ymPickerMonth : pad2(new Date().getMonth() + 1);
+    closeYmPicker();
+    renderBudget();
     return;
   }
   state.yearFilter = ymPickerYear;
@@ -5290,6 +5368,33 @@ function renderTotals(elId, recs){
   `;
 }
 
+function renderStatsSummary(recs){
+  const box = $('#statYearSummary');
+  const others = $('#statYearSummaryOthers');
+  const overviewLabel = $('#statOverviewLabel');
+  const overviewValue = $('#statOverviewValue');
+  const expense = recs.filter(r => r.type === 'expense').reduce((s,r) => s + r.amount, 0);
+  if(state.hideIncome){
+    box.classList.add('income-hidden');
+    overviewLabel.textContent = '支出';
+    overviewValue.className = 'value expense';
+    overviewValue.textContent = fmt(expense);
+    others.innerHTML = '';
+    return;
+  }
+
+  box.classList.remove('income-hidden');
+  const income = recs.filter(r => r.type === 'income').reduce((s,r) => s + r.amount, 0);
+  const balance = income - expense;
+  overviewLabel.textContent = '收入';
+  overviewValue.className = 'value income';
+  overviewValue.textContent = fmt(income);
+  others.innerHTML = `
+    <div class="card"><span class="label">支出</span><span class="value expense">${fmt(expense)}</span></div>
+    <div class="card"><span class="label">结余</span><span class="value ${balance >= 0 ? 'income' : 'expense'}">${fmt(Math.abs(balance))}</span></div>
+  `;
+}
+
 function getYears(){
   const set = new Set(displayRecords().map(r => r.date.slice(0,4)));
   set.add(String(new Date().getFullYear()));
@@ -5428,9 +5533,8 @@ function renderStats(){
 
   if(state.statMonth === 'all'){
     const yRecs = state.records.filter(r => r.date.slice(0,4) === y);
-    renderTotals('statYearSummary', yRecs);
+    renderStatsSummary(yRecs);
 
-    $('#statTitle').textContent = '按自然年统计';
     $('#statMonthlyTitle').style.display = '';
     $('#mbarToggles').style.display = '';
     $('#yearMonthlyChart').style.display = '';
@@ -5443,9 +5547,8 @@ function renderStats(){
   }else{
     const ym = `${y}-${state.statMonth}`;
     const mRecs = state.records.filter(r => r.date.slice(0,7) === ym);
-    renderTotals('statYearSummary', mRecs);
+    renderStatsSummary(mRecs);
 
-    $('#statTitle').textContent = '按自然月统计';
     $('#statMonthlyTitle').style.display = 'none';
     $('#mbarToggles').style.display = 'none';
     $('#yearMonthlyChart').style.display = 'none';
@@ -5763,6 +5866,14 @@ function budgetUsageByCategory(records){
   return map;
 }
 
+function buildBudgetItems(budgetMap, factor, usage){
+  return BUDGET_ITEMS.map(item => ({
+    name: item.name,
+    budget: roundBudgetAmount((Number(budgetMap[item.name]) || 0) * factor),
+    used: usage.get(item.name) || 0
+  }));
+}
+
 function getBudgetSnapshot(date){
   const now = date instanceof Date ? date : new Date();
   const year = String(now.getFullYear());
@@ -5772,22 +5883,29 @@ function getBudgetSnapshot(date){
     state.records.filter(r => r.type === 'expense' && r.date.slice(0,4) === year));
   const monthUsage = budgetUsageByCategory(
     state.records.filter(r => r.type === 'expense' && r.date.slice(0,7) === `${year}-${month}`));
-  const buildItems = (budgetMap, factor, usage) => BUDGET_ITEMS.map(item => {
-    const budget = roundBudgetAmount((Number(budgetMap[item.name]) || 0) * factor);
-    return {
-      name: item.name,
-      budget,
-      used: usage.get(item.name) || 0
-    };
-  });
   return {
     year,
     month,
     monthsElapsed,
-    currentItems: buildItems(state.budgetMonthly, monthsElapsed, yearUsage),
-    yearItems: buildItems(state.budgetAnnual, 1, yearUsage),
-    monthItems: buildItems(state.budgetMonthly, 1, monthUsage)
+    currentItems: buildBudgetItems(state.budgetMonthly, monthsElapsed, yearUsage),
+    yearItems: buildBudgetItems(state.budgetAnnual, 1, yearUsage),
+    monthItems: buildBudgetItems(state.budgetMonthly, 1, monthUsage)
   };
+}
+
+function getBudgetPeriodSnapshot(year, month){
+  const y = String(year);
+  const isYear = month === 'all';
+  const safeMonth = isYear ? null : (String(month) || pad2(new Date().getMonth() + 1));
+  const usage = isYear
+    ? budgetUsageByCategory(state.records.filter(r =>
+        r.type === 'expense' && r.date.slice(0,4) === y))
+    : budgetUsageByCategory(state.records.filter(r =>
+        r.type === 'expense' && r.date.slice(0,7) === `${y}-${safeMonth}`));
+  const items = isYear
+    ? buildBudgetItems(state.budgetAnnual, 1, usage)
+    : buildBudgetItems(state.budgetMonthly, 1, usage);
+  return { year: y, month: safeMonth, isYear, items };
 }
 
 function budgetStatusInfo(budget, used){
@@ -5844,6 +5962,14 @@ function budgetItemHtml(item){
   </div>`;
 }
 
+function updateBudgetYmButton(){
+  const yearEl = $('#budgetYmYear');
+  const monthEl = $('#budgetYmMonth');
+  if(!yearEl || !monthEl) return;
+  yearEl.textContent = `${state.budgetYear}年`;
+  monthEl.textContent = state.budgetMonth === 'all' ? '全年' : `${+state.budgetMonth}月`;
+}
+
 function renderBudget(){
   const snap = getBudgetSnapshot(new Date());
   const currentTotalBudget = roundBudgetAmount(
@@ -5851,25 +5977,29 @@ function renderBudget(){
   const currentTotalUsed = roundBudgetAmount(
     snap.currentItems.reduce((sum, item) => sum + item.used, 0));
   $('#budgetCurrentNote').textContent =
-    `截至 ${snap.monthsElapsed} 月，累计预算按月预算逐月累加；已使用金额为 ${snap.year} 年自然年对应预算类别支出。`;
+    `截至 ${snap.monthsElapsed} 月，累计预算按月预算逐月累加；已使用金额为 ${snap.year} 年全年对应预算类别支出。`;
   $('#budgetCurrentTotal').innerHTML =
     budgetTotalHtml('当前累计预算', currentTotalBudget, currentTotalUsed);
   $('#budgetCurrentList').innerHTML = snap.currentItems.map(budgetItemHtml).join('');
 
-  const mode = state.budgetMode === 'month' ? 'month' : 'year';
-  state.budgetMode = mode;
-  document.querySelectorAll('.budget-mode-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.budgetMode === mode);
-  });
-  const items = mode === 'year' ? snap.yearItems : snap.monthItems;
+  const years = getYears();
+  if(!state.budgetYear || !years.includes(String(state.budgetYear))){
+    state.budgetYear = years[0];
+  }
+  if(state.budgetMonth !== 'all' && !/^(0[1-9]|1[0-2])$/.test(String(state.budgetMonth))){
+    state.budgetMonth = pad2(new Date().getMonth() + 1);
+  }
+  updateBudgetYmButton();
+  const period = getBudgetPeriodSnapshot(state.budgetYear, state.budgetMonth);
+  const items = period.items;
   const totalBudget = roundBudgetAmount(
     items.reduce((sum, item) => sum + item.budget, 0));
   const totalUsed = roundBudgetAmount(items.reduce((sum, item) => sum + item.used, 0));
-  $('#budgetPeriodNote').textContent = mode === 'year'
-    ? `自然年预算：按全年类别预算统计，已使用金额为 ${snap.year} 年自然年对应预算类别支出。`
-    : `自然月预算：按每月类别预算统计，已使用金额为 ${snap.year} 年 ${+snap.month} 月对应预算类别支出。`;
+  $('#budgetPeriodNote').textContent = period.isYear
+    ? `按全年类别预算统计，已使用金额为 ${period.year} 年对应预算类别支出。`
+    : `按每月类别预算统计，已使用金额为 ${period.year} 年 ${+period.month} 月对应预算类别支出。`;
   $('#budgetPeriodTotal').innerHTML =
-    budgetTotalHtml(mode === 'year' ? '全年预算总额' : '本月预算总额', totalBudget, totalUsed);
+    budgetTotalHtml(`${period.year}年${period.isYear ? '全年' : ` ${+period.month}月`}预算总额`, totalBudget, totalUsed);
   $('#budgetPeriodList').innerHTML = items.map(budgetItemHtml).join('');
 }
 
@@ -6429,6 +6559,7 @@ function bindEvents(){
   /* 记账与统计：年月合并选择 */
   $('#btnLedgerYm').addEventListener('click', () => openYmPicker('ledger'));
   $('#btnStatsYm').addEventListener('click', () => openYmPicker('stats'));
+  $('#btnBudgetYm').addEventListener('click', () => openYmPicker('budget'));
   $('#btnCloseYmPicker').addEventListener('click', closeYmPicker);
   $('#btnCancelYmPicker').addEventListener('click', closeYmPicker);
   $('#btnConfirmYmPicker').addEventListener('click', confirmYmPicker);
@@ -6597,14 +6728,6 @@ function bindEvents(){
       btn.classList.add('active');
       state.yearCmpType = btn.dataset.yearCmpType;
       renderYearCompare();
-    });
-  });
-
-  /* 预算页：自然年 / 自然月切换 */
-  document.querySelectorAll('.budget-mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.budgetMode = btn.dataset.budgetMode;
-      renderBudget();
     });
   });
 
