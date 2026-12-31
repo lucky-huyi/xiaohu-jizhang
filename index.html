@@ -2908,8 +2908,11 @@ function categoriesForCurrentSchema(current){
 }
 
 function loadState(){
+  let hadStoredCategories = false;
   try{
     const c = JSON.parse(localStorage.getItem('ledger.categories') || 'null');
+    hadStoredCategories = !!(c && typeof c === 'object'
+      && (Array.isArray(c.income) || Array.isArray(c.expense)));
     state.categories = {
       income : Array.isArray(c && c.income)  ? c.income  : [...DEFAULT_CATEGORIES.income],
       expense: Array.isArray(c && c.expense) ? c.expense : [...DEFAULT_CATEGORIES.expense]
@@ -2941,7 +2944,9 @@ function loadState(){
   }catch(e){}
   if(!categorySchemaReady){
     state.categories = categoriesForCurrentSchema(state.categories);
-    state.categoriesUpdatedAt = Math.max(Number(state.categoriesUpdatedAt) || 0, Date.now());
+    if(hadStoredCategories){
+      state.categoriesUpdatedAt = Math.max(Number(state.categoriesUpdatedAt) || 0, Date.now());
+    }
     try{
       localStorage.setItem(CATEGORY_SCHEMA_KEY, CATEGORY_SCHEMA_VERSION);
       saveLocalState();
