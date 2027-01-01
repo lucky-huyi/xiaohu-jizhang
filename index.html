@@ -2240,7 +2240,39 @@ body.hide-income [data-export-type="income"]{display:none!important}
   font-variant-numeric:tabular-nums;
   white-space:nowrap;
 }
-.daily-budget-total .budget-total-value.is-over{color:var(--mi-red)}
+.daily-budget-pair{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0;
+  margin-bottom:12px;
+}
+.daily-budget-stat{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  min-width:0;
+  padding-right:12px;
+}
+.daily-budget-stat + .daily-budget-stat{
+  padding:0 0 0 14px;
+  border-left:1px solid #E9DDCC;
+}
+.daily-budget-stat span{
+  font-size:12px;
+  font-weight:600;
+  line-height:1.4;
+  color:#876A52;
+}
+.daily-budget-stat strong{
+  font-size:clamp(22px,6.4vw,28px);
+  font-weight:700;
+  line-height:1.2;
+  color:#2B251F;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.daily-budget-stat.is-over span,
+.daily-budget-stat strong.is-over{color:var(--mi-red)}
 .daily-budget-metrics{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -3966,7 +3998,9 @@ const SYNC_STORAGE_KEY = 'ledger.sync.v1';
 const SYNC_COOKIE = 'xhjz_sync_v1';
 const SYNC_TOPIC_PREFIX = 'xhjz/v1/';
 const SYNC_BROKERS = [
-  'wss://broker.emqx.io:8084/mqtt'
+  'wss://broker.emqx.io:8084/mqtt',
+  'wss://broker-cn.emqx.io:8084/mqtt',
+  'wss://broker.hivemq.com:8884/mqtt'
 ];
 
 const ledgerSync = (function(){
@@ -6193,17 +6227,21 @@ function updateBudgetYmButton(){
 function dailyBudgetTotalHtml(snap){
   const info = budgetStatusInfo(snap.cumulativeBudget, snap.monthUsed);
   const width = Math.min(100, Math.max(0, info.percent));
-  const availableText = snap.available < 0
-    ? '-' + fmt(Math.abs(snap.available))
-    : fmt(snap.available);
+  const availableLabel = info.over ? '超支' : '可用';
   return `<div class="budget-total daily-budget-total${info.over ? ' is-over' : ''}"
       data-daily-available="${snap.available}" data-daily-cumulative="${snap.cumulativeBudget}"
-      data-daily-month-used="${snap.monthUsed}">
-    <div class="budget-total-head">
-      <span class="budget-total-label">今日可用</span>
-      <span class="budget-status${info.over ? ' is-over' : ''}">${info.status}</span>
+      data-daily-month-used="${snap.monthUsed}" data-daily-today-used="${snap.todayUsed}"
+      data-daily-over="${info.over ? 1 : 0}">
+    <div class="daily-budget-pair">
+      <div class="daily-budget-stat">
+        <span id="dailyBudgetDayUsedLabel">${snap.dayOfMonth}日已用</span>
+        <strong id="dailyBudgetDayUsed">${fmt(snap.todayUsed)}</strong>
+      </div>
+      <div class="daily-budget-stat${info.over ? ' is-over' : ''}">
+        <span id="dailyBudgetAvailableLabel">${availableLabel}</span>
+        <strong id="dailyBudgetAvailable" class="${info.over ? 'is-over' : ''}">${fmt(Math.abs(snap.available))}</strong>
+      </div>
     </div>
-    <div class="budget-total-value${info.over ? ' is-over' : ''}">${availableText}</div>
     <div class="budget-progress budget-progress-lg">
       <span class="budget-fill${info.over ? ' is-over' : ''}" style="width:${width.toFixed(1)}%"></span>
     </div>
@@ -6216,6 +6254,7 @@ function dailyBudgetTotalHtml(snap){
 
 function renderDailyBudget(){
   const snap = getDailyBudgetSnapshot(new Date());
+  const remainingDays = Math.max(0, snap.daysInMonth - snap.dayOfMonth + 1);
   $('#dailyBudgetMonth').textContent =
     `${snap.year}年${+snap.month}月 · ${snap.dayOfMonth}/${snap.daysInMonth}天`;
   $('#dailyBudgetTotal').innerHTML = dailyBudgetTotalHtml(snap);
@@ -6233,8 +6272,8 @@ function renderDailyBudget(){
       <strong id="dailyBudgetMonthUsed">${fmt(snap.monthUsed)}</strong>
     </div>
     <div class="daily-budget-metric">
-      <span>今日已用</span>
-      <strong id="dailyBudgetTodayUsed">${fmt(snap.todayUsed)}</strong>
+      <span>剩余天数</span>
+      <strong id="dailyBudgetRemainingDays">${remainingDays}天</strong>
     </div>`;
 }
 
