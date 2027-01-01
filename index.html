@@ -599,7 +599,6 @@ form .btn{width:100%;padding:12px;font-size:15px;border-radius:16px}
 .setting-arrow{color:#C6C9CF;font-size:20px;flex:none;line-height:1}
 
 /* 多设备同步 */
-.sync-desc{font-size:13px;color:#767B83;line-height:1.7;margin:0 0 12px}
 #syncLink,#syncJoinInput{
   width:100%;
   padding:11px 12px;
@@ -2127,12 +2126,6 @@ input[type=password]:focus{
   background-color:#FFFDF8;
   box-shadow:0 0 0 3px rgba(180,81,42,.13);
 }
-.password-intro{
-  margin:0 0 16px;
-  font-size:13px;
-  line-height:1.7;
-  color:#817567;
-}
 .password-error{
   margin:0 0 4px;
   font-size:13px;
@@ -2155,12 +2148,6 @@ body.hide-income [data-export-type="income"]{display:none!important}
 /* ===== 类别对比对齐与预算页 ===== */
 .cmp-table thead th:first-child{text-align:left}
 
-.budget-note{
-  margin:-4px 0 14px;
-  font-size:12px;
-  line-height:1.7;
-  color:#958A7C;
-}
 .budget-total{
   margin-bottom:16px;
   padding:16px;
@@ -2241,37 +2228,45 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
 #btnOpenBudgetAdjust::before{content:"预";color:#866247}
 .budget-edit-summary{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  gap:12px;
-  margin-bottom:10px;
-  padding:10px 12px;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  margin-bottom:12px;
+  padding:0;
   border:1px solid #E6DDD0;
   border-radius:12px;
   background:#F8F2E9;
-  font-size:13px;
+  overflow:hidden;
+}
+.budget-edit-stat{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+  padding:11px 12px;
+}
+.budget-edit-stat + .budget-edit-stat{
+  border-left:1px solid #E9DDCC;
+}
+.budget-edit-stat span{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  line-height:1.4;
   color:#7D6D5D;
+}
+.budget-edit-stat em{
+  padding:2px 5px;
+  border-radius:999px;
+  background:#EFE2D3;
+  color:#8A674D;
+  font-size:10px;
+  font-style:normal;
+  line-height:1.1;
 }
 .budget-edit-summary strong{
   font-size:18px;
   color:#2B251F;
-  font-variant-numeric:tabular-nums;
-}
-.budget-auto-note{
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  gap:10px;
-  margin:0 0 10px;
-  font-size:12px;
-  line-height:1.6;
-  color:#8C8173;
-}
-.budget-auto-note strong{
-  flex:none;
-  font-size:13px;
-  color:#6E5D4B;
   font-variant-numeric:tabular-nums;
 }
 .budget-edit-list{display:flex;flex-direction:column;margin-bottom:6px}
@@ -2349,7 +2344,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
   background:#FFF8F0;
   border-color:#DCC7B4;
 }
-.budget-period-head{justify-content:flex-start;margin-bottom:12px}
+.budget-period-head{justify-content:space-between;margin-bottom:12px}
 .budget-period-head .cmp-tools{width:auto;gap:0}
 .budget-ym-tools .ym-button{flex:0 0 auto;width:auto}
 
@@ -2372,6 +2367,97 @@ body.hide-income [data-export-type="income"]{display:none!important}
   #page-stats .summary .stat-overview-card .value{font-size:clamp(19px,5.6vw,24px)}
   .stat-overview-card .ym-button{min-width:84px;padding:8px 11px;border-radius:14px}
   .stat-overview-card .ym-month{font-size:18px}
+}
+
+/* ===== 标题层级与精简设置 ===== */
+.panel h2{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  margin:0 0 14px;
+  font-size:18px;
+  line-height:1.3;
+  font-weight:700;
+  letter-spacing:.015em;
+  color:var(--mi-text);
+}
+.panel h2::before{
+  display:block;
+  content:"";
+  width:3px;
+  height:16px;
+  border-radius:999px;
+  background:var(--mi-orange);
+  flex:none;
+}
+#page-settings .panel h2{
+  gap:10px;
+  padding:0 4px 14px;
+  margin:0;
+  font-size:20px;
+  letter-spacing:.04em;
+}
+#page-settings .panel h2::before{height:18px}
+#page-stats .sub-title{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:14px;
+  font-weight:700;
+  letter-spacing:.01em;
+}
+#page-stats .sub-title::before{
+  display:block;
+  content:"";
+  width:3px;
+  height:13px;
+  border-radius:999px;
+  background:#C88A5B;
+  flex:none;
+}
+.modal-head h2{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:19px;
+  line-height:1.3;
+  font-weight:700;
+  letter-spacing:.01em;
+  color:var(--mi-text);
+}
+.modal-head h2::before{
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--mi-orange);
+  flex:none;
+}
+.setting-info{
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.setting-title{
+  margin-bottom:0;
+  font-size:16px;
+  font-weight:600;
+  letter-spacing:.01em;
+}
+.setting-desc{
+  margin-top:3px;
+  color:#AA9580;
+  font-size:12px;
+  line-height:1.4;
+}
+
+@media (max-width: 600px){
+  .panel h2{font-size:17px;gap:8px}
+  .panel h2::before{height:15px}
+  #page-settings .panel h2{font-size:19px}
+  .modal-head h2{font-size:18px}
+  .budget-edit-summary strong{font-size:17px}
+  .setting-title{font-size:16px}
 }
 </style>
 </head>
@@ -2432,7 +2518,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
     </div>
 
     <div class="panel">
-      <div class="panel-head"><h2>按自定义周期统计</h2></div>
+      <div class="panel-head"><h2>自定义周期</h2></div>
       <div class="range-row">
         <button type="button" class="date-field" data-date-field="rangeStart" data-placeholder="开始日期" aria-label="开始日期"><span class="date-value">开始日期</span></button>
         <span>至</span>
@@ -2450,7 +2536,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
     <div class="panel">
       <div class="panel-head">
-        <h2>支出类别占比</h2>
+        <h2>支出占比</h2>
         <div class="cmp-tools">
           <select id="pieMode" style="width:auto">
             <option value="year">按年</option>
@@ -2465,7 +2551,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
     <div class="panel">
       <div class="panel-head">
-        <h2>每月类别对比</h2>
+        <h2>月度对比</h2>
         <div class="cmp-tools">
           <div class="type-switch" style="margin:0;width:160px">
             <button class="cmp-type-btn active" data-cmp-type="expense">支出</button>
@@ -2488,7 +2574,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
     <div class="panel">
       <div class="panel-head">
-        <h2>年类别对比</h2>
+        <h2>年度对比</h2>
         <div class="cmp-tools">
           <div class="type-switch" style="margin:0;width:160px">
             <button class="year-cmp-btn active" data-year-cmp-type="expense">支出</button>
@@ -2504,15 +2590,15 @@ body.hide-income [data-export-type="income"]{display:none!important}
   <section class="page" id="page-budget" hidden>
     <div class="panel">
       <div class="panel-head">
-        <h2>当前累计预算</h2>
+        <h2>预算概览</h2>
       </div>
-      <p class="budget-note" id="budgetCurrentNote"></p>
       <div id="budgetCurrentTotal"></div>
       <div class="budget-list" id="budgetCurrentList"></div>
     </div>
 
     <div class="panel">
       <div class="panel-head budget-period-head">
+        <h2>预算明细</h2>
         <div class="cmp-tools budget-ym-tools">
           <button type="button" class="ym-button" id="btnBudgetYm" aria-label="选择预算年份和月份">
             <span class="ym-year" id="budgetYmYear">2026年</span>
@@ -2520,7 +2606,6 @@ body.hide-income [data-export-type="income"]{display:none!important}
           </button>
         </div>
       </div>
-      <p class="budget-note" id="budgetPeriodNote"></p>
       <div id="budgetPeriodTotal"></div>
       <div class="budget-list" id="budgetPeriodList"></div>
     </div>
@@ -2534,7 +2619,6 @@ body.hide-income [data-export-type="income"]{display:none!important}
         <button class="setting-item" id="btnOpenAppName" type="button">
           <div class="setting-info">
             <div class="setting-title">修改名称</div>
-            <div class="setting-desc">把“小胡记账”改成任意名称</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2542,7 +2626,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
         <button class="setting-item" id="btnToggleHideIncome" type="button" aria-pressed="false">
           <div class="setting-info">
             <div class="setting-title">隐藏收入</div>
-            <div class="setting-desc" id="hideIncomeDesc">当前显示收入；开启后不显示也不导出收入</div>
+            <div class="setting-desc" id="hideIncomeDesc">当前显示收入</div>
           </div>
           <span class="setting-switch" id="hideIncomeSwitch" aria-hidden="true"><i></i></span>
         </button>
@@ -2550,7 +2634,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
         <button class="setting-item" id="btnOpenIncomePassword" type="button">
           <div class="setting-info">
             <div class="setting-title" id="incomePasswordSettingTitle">设置隐藏收入密码</div>
-            <div class="setting-desc" id="incomePasswordSettingDesc">首次开启时会要求设置密码</div>
+            <div class="setting-desc" id="incomePasswordSettingDesc">尚未设置</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2558,7 +2642,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
         <button class="setting-item" id="btnOpenSync" type="button">
           <div class="setting-info">
             <div class="setting-title">多设备同步</div>
-            <div class="setting-desc" id="syncSettingDesc">在电脑和手机之间共享记账数据</div>
+            <div class="setting-desc" id="syncSettingDesc">未开启</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2566,7 +2650,6 @@ body.hide-income [data-export-type="income"]{display:none!important}
         <button class="setting-item" id="btnOpenCatModal" type="button">
           <div class="setting-info">
             <div class="setting-title">类别管理</div>
-            <div class="setting-desc">添加或删除收入、支出类别</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2574,7 +2657,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
         <button class="setting-item" id="btnOpenBudgetAdjust" type="button">
           <div class="setting-info">
             <div class="setting-title">预算调整</div>
-            <div class="setting-desc" id="budgetAdjustDesc">调整每月和全年的分类预算</div>
+            <div class="setting-desc" id="budgetAdjustDesc">调整每月预算</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2582,7 +2665,6 @@ body.hide-income [data-export-type="income"]{display:none!important}
         <button class="setting-item" id="btnImportExcel" type="button">
           <div class="setting-info">
             <div class="setting-title">导入 Excel</div>
-            <div class="setting-desc">从 Excel 文件导入记账记录</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2590,15 +2672,13 @@ body.hide-income [data-export-type="income"]{display:none!important}
         <button class="setting-item" id="btnOpenExport" type="button">
           <div class="setting-info">
             <div class="setting-title">导出 Excel</div>
-            <div class="setting-desc">按日期范围导出明细与对比</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
 
         <button class="setting-item danger" id="btnClearData" type="button">
           <div class="setting-info">
-            <div class="setting-title">清除记录</div>
-            <div class="setting-desc">选择清除全部收入或全部支出（不可恢复）</div>
+            <div class="setting-title">清除记录（不可恢复）</div>
           </div>
           <span class="setting-arrow">›</span>
         </button>
@@ -2736,10 +2816,9 @@ body.hide-income [data-export-type="income"]{display:none!important}
   <div class="modal-backdrop"></div>
   <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="clearDataModalTitle">
     <div class="modal-head">
-      <h2 id="clearDataModalTitle">清除记录</h2>
+      <h2 id="clearDataModalTitle">清除记录（不可恢复）</h2>
       <button type="button" class="modal-close" id="btnCloseClearDataModal" aria-label="关闭">✕</button>
     </div>
-    <p class="export-hint" style="margin:0 0 14px">请选择要清除的记录类型（不可恢复）：</p>
     <div class="clear-actions">
       <button type="button" class="btn" id="btnClearIncome">清除收入</button>
       <button type="button" class="btn" id="btnClearExpense">清除支出</button>
@@ -2775,7 +2854,6 @@ body.hide-income [data-export-type="income"]{display:none!important}
       <h2 id="incomePasswordModalTitle">隐藏收入</h2>
       <button type="button" class="modal-close" id="btnCloseIncomePasswordModal" aria-label="关闭">✕</button>
     </div>
-    <p class="password-intro" id="incomePasswordIntro"></p>
     <form id="incomePasswordForm" autocomplete="off">
       <div class="field-block" id="incomeCurrentBlock" hidden>
         <label class="field-label" for="incomeCurrentPassword">当前密码</label>
@@ -2806,12 +2884,16 @@ body.hide-income [data-export-type="income"]{display:none!important}
       <h2 id="budgetAdjustTitle">预算调整</h2>
       <button type="button" class="modal-close" id="btnCloseBudgetAdjust" aria-label="关闭">✕</button>
     </div>
-    <p class="password-intro">只能调整每月预算；每年预算会按每月预算 × 12 自动计算。调整后月度和全年预算会一起更新。</p>
     <div class="budget-edit-summary">
-      <span id="budgetEditModeLabel">每月预算合计</span>
-      <strong id="budgetEditTotal">¥0.00</strong>
+      <div class="budget-edit-stat">
+        <span id="budgetEditMonthlyLabel">每月合计</span>
+        <strong id="budgetEditTotal">¥0.00</strong>
+      </div>
+      <div class="budget-edit-stat">
+        <span>全年合计 <em>×12</em></span>
+        <strong id="budgetEditAnnualTotal">¥0.00</strong>
+      </div>
     </div>
-    <p class="budget-auto-note">全年预算自动计算（每月 × 12）<strong id="budgetEditAnnualTotal">¥0.00</strong></p>
     <form id="budgetAdjustForm">
       <div class="budget-edit-list" id="budgetEditList"></div>
       <p class="password-error" id="budgetEditError" role="alert" hidden></p>
@@ -2833,7 +2915,6 @@ body.hide-income [data-export-type="income"]{display:none!important}
     </div>
     <p class="export-hint" id="syncStatus" style="margin:0 0 10px">同步状态：未开启同步</p>
     <div id="syncSetup">
-      <p class="sync-desc">在电脑上创建同步空间，然后用另一台设备打开同步链接，即可在电脑和手机之间自动共享和合并记账数据；隐藏收入状态和隐藏密码也会一起同步。所有内容都会在本机加密后再上传。</p>
       <button type="button" class="btn primary" id="btnCreateSync" style="width:100%;padding:11px">创建同步空间</button>
       <details class="sync-join">
         <summary>已有同步链接？在另一台设备上加入</summary>
@@ -2842,14 +2923,13 @@ body.hide-income [data-export-type="income"]{display:none!important}
       </details>
     </div>
     <div id="syncConnected" hidden>
-      <p class="sync-desc">下面这条同步链接同时包含访问密钥，请只在自己的设备之间使用，不要发给不可信的人：</p>
+      <label class="field-label" for="syncLink">同步链接（仅限本人设备）</label>
       <textarea id="syncLink" readonly></textarea>
       <div class="sync-actions">
         <button type="button" class="btn primary" id="btnCopySyncLink">复制同步链接</button>
         <button type="button" class="btn" id="btnSyncNow">立即同步</button>
         <button type="button" class="btn" id="btnLeaveSync">断开同步</button>
       </div>
-      <p class="export-hint" id="syncDetail"></p>
     </div>
   </div>
 </div>
@@ -3406,14 +3486,14 @@ function renderIncomePrivacySettings(){
   }
   const desc = $('#hideIncomeDesc');
   if(desc) desc.textContent = state.hideIncome
-    ? '已隐藏收入；界面和导出都不会包含收入'
-    : '当前显示收入；开启后不显示也不导出收入';
+    ? '已隐藏收入'
+    : '当前显示收入';
   const title = $('#incomePasswordSettingTitle');
   const passwordDesc = $('#incomePasswordSettingDesc');
   if(title) title.textContent = incomePrivacyHasPassword() ? '修改隐藏收入密码' : '设置隐藏收入密码';
   if(passwordDesc) passwordDesc.textContent = incomePrivacyHasPassword()
-    ? '已设置；开关需验证密码，并随同步空间同步'
-    : '尚未设置；首次开启隐藏收入时会要求设置密码';
+    ? '已设置'
+    : '尚未设置';
 }
 
 function applyIncomePrivacyUI(){
@@ -3575,22 +3655,17 @@ function openIncomePasswordModal(mode){
   const newBlock = $('#incomeNewBlock');
   const confirmBlock = $('#incomeConfirmBlock');
   const title = $('#incomePasswordModalTitle');
-  const intro = $('#incomePasswordIntro');
   const submit = $('#btnSubmitIncomePassword');
 
   if(incomePasswordMode === 'toggle'){
     if(hasPassword){
       title.textContent = state.hideIncome ? '关闭隐藏收入' : '开启隐藏收入';
-      intro.textContent = state.hideIncome
-        ? '请输入密码，验证通过后将重新显示收入。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。'
-        : '请输入密码，验证通过后将隐藏收入，界面和导出都不再显示收入。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。';
       currentBlock.hidden = false;
       newBlock.hidden = true;
       confirmBlock.hidden = true;
       submit.textContent = state.hideIncome ? '确认关闭' : '确认开启';
     }else{
       title.textContent = '设置密码并开启隐藏收入';
-      intro.textContent = '首次使用需要设置密码（至少 4 位）。设置成功后立即隐藏收入，界面和导出都不再显示收入。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。';
       currentBlock.hidden = true;
       newBlock.hidden = false;
       confirmBlock.hidden = false;
@@ -3598,14 +3673,12 @@ function openIncomePasswordModal(mode){
     }
   }else if(hasPassword){
     title.textContent = '修改隐藏收入密码';
-    intro.textContent = '请输入当前密码，并设置一个新密码。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。';
     currentBlock.hidden = false;
     newBlock.hidden = false;
     confirmBlock.hidden = false;
     submit.textContent = '保存新密码';
   }else{
     title.textContent = '设置隐藏收入密码';
-    intro.textContent = '设置后，开启或关闭隐藏收入时都需要输入这个密码。密码会保存在当前浏览器，开启同步后会自动同步到其他设备，请牢记。';
     currentBlock.hidden = true;
     newBlock.hidden = false;
     confirmBlock.hidden = false;
@@ -4177,7 +4250,6 @@ const ledgerSync = (function(){
   }
   function updateStatusUI(){
     const el = $('#syncStatus');
-    const detail = $('#syncDetail');
     const desc = $('#syncSettingDesc');
     const online = connections.filter(function(c){ return c.connected; }).length;
     let text;
@@ -4187,11 +4259,7 @@ const ledgerSync = (function(){
     else text = '离线，等待重连';
     if(el) el.textContent = '同步状态：' + text +
       (online > 0 && lastSyncedAt ? ' · 最近同步 ' + timeText(lastSyncedAt) : '');
-    if(detail && config){
-      detail.textContent = '已连接中转节点：' + online + ' / ' + SYNC_BROKERS.length +
-        '；记账数据经端到端加密后传输。收藏或添加到主屏幕时，请使用带 #sync 的当前地址，这样每次打开都会自动同步。';
-    }
-    if(desc) desc.textContent = config ? ('已开启 · ' + text) : '在电脑和手机之间共享记账数据';
+    if(desc) desc.textContent = config ? ('已开启 · ' + text) : '未开启';
   }
 
   function scheduleReconnect(c){
@@ -5973,8 +6041,6 @@ function renderBudget(){
     snap.currentItems.reduce((sum, item) => sum + item.budget, 0));
   const currentTotalUsed = roundBudgetAmount(
     snap.currentItems.reduce((sum, item) => sum + item.used, 0));
-  $('#budgetCurrentNote').textContent =
-    `截至 ${snap.monthsElapsed} 月，累计预算按月预算逐月累加；已使用金额为 ${snap.year} 年全年对应预算类别支出。`;
   $('#budgetCurrentTotal').innerHTML =
     budgetTotalHtml('当前累计预算', currentTotalBudget, currentTotalUsed);
   $('#budgetCurrentList').innerHTML = snap.currentItems.map(budgetItemHtml).join('');
@@ -5992,9 +6058,6 @@ function renderBudget(){
   const totalBudget = roundBudgetAmount(
     items.reduce((sum, item) => sum + item.budget, 0));
   const totalUsed = roundBudgetAmount(items.reduce((sum, item) => sum + item.used, 0));
-  $('#budgetPeriodNote').textContent = period.isYear
-    ? `按全年类别预算统计，已使用金额为 ${period.year} 年对应预算类别支出。`
-    : `按每月类别预算统计，已使用金额为 ${period.year} 年 ${+period.month} 月对应预算类别支出。`;
   $('#budgetPeriodTotal').innerHTML =
     budgetTotalHtml(`${period.year}年${period.isYear ? '全年' : ` ${+period.month}月`}预算总额`, totalBudget, totalUsed);
   $('#budgetPeriodList').innerHTML = items.map(budgetItemHtml).join('');
