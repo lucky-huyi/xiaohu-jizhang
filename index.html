@@ -2495,46 +2495,54 @@ body.hide-income [data-export-type="income"]{display:none!important}
 }
 
 /* ===== 板块折叠 ===== */
+#page-stats .panel-head h2::before,
+#page-budget .panel-head h2::before{display:none}
+#page-stats .panel-head > h2,
+#page-budget .panel-head > h2{
+  flex:1 1 auto;
+  min-width:0;
+  gap:0;
+}
 .panel-toggle{
-  display:inline-flex;
+  display:flex;
   align-items:center;
-  justify-content:center;
-  flex:none;
-  width:34px;
-  height:34px;
-  min-width:34px;
-  min-height:34px;
-  padding:0;
-  border:1px solid #E7DCCD;
-  border-radius:999px;
-  background:#F8F2E9;
-  color:#8A7866;
+  width:100%;
+  min-width:0;
+  padding:4px 0;
+  border:none;
+  background:transparent;
+  color:var(--mi-text);
+  font:inherit;
+  font-size:inherit;
+  font-weight:inherit;
+  letter-spacing:inherit;
+  line-height:1.3;
+  text-align:left;
   cursor:pointer;
-  transition:background .18s, border-color .18s, color .18s;
 }
-.panel-toggle:hover{
-  background:#FFF8F0;
-  border-color:#DCC7B4;
-  color:var(--mi-orange-3);
+.panel-toggle::before{
+  content:"▸";
+  display:inline-block;
+  flex:none;
+  width:14px;
+  margin-right:7px;
+  color:#C0B3A2;
+  font-size:12px;
+  line-height:1;
+  transition:transform .18s, color .18s;
 }
+.panel-toggle[aria-expanded="true"]::before{
+  transform:rotate(90deg);
+  color:var(--mi-orange);
+}
+.panel-toggle:hover::before{color:var(--mi-orange-3)}
+.panel-toggle:hover .panel-toggle-text{color:var(--mi-orange-3)}
 .panel-toggle:focus-visible{
   outline:none;
-  border-color:var(--mi-orange-2);
+  border-radius:8px;
   box-shadow:0 0 0 3px rgba(180,81,42,.13);
 }
-.panel-toggle svg{
-  width:18px;
-  height:18px;
-  fill:none;
-  stroke:currentColor;
-  stroke-width:1.8;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-  transition:transform .2s;
-}
-.panel-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
-#page-stats .panel-head > .panel-toggle,
-#page-budget .panel-head > .panel-toggle{margin-left:2px}
+.panel-toggle-text{display:block;min-width:0}
 #page-stats .panel-head > .cmp-tools,
 #page-budget .panel-head > .cmp-tools{margin-left:auto}
 .daily-budget-head .budget-month-tag{margin-left:auto}
@@ -2552,12 +2560,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
   .modal-head h2{font-size:18px}
   .budget-edit-summary strong{font-size:17px}
   .setting-title{font-size:16px}
-  .panel-toggle{width:36px;height:36px;min-width:36px;min-height:36px}
-  #page-stats .panel-head > .panel-toggle,
-  #page-budget .panel-head > .panel-toggle{order:2}
-  #page-stats .panel-head > .cmp-tools,
-  #page-budget .panel-head > .cmp-tools{order:3}
-  #page-budget .budget-period-head > .panel-toggle{order:4}
+  .panel-toggle{padding:3px 0}
 }
 </style>
 </head>
@@ -2594,10 +2597,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
   <section class="page" id="page-stats" hidden>
     <div class="panel is-collapsed" id="statsOverviewPanel">
       <div class="panel-head">
-        <h2>收支统计</h2>
-        <button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起收支统计">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
+        <h2><button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起收支统计"><span class="panel-toggle-text">收支统计</span></button></h2>
       </div>
       <div class="summary" id="statYearSummary">
         <div class="card stat-overview-card">
@@ -2625,10 +2625,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
     <div class="panel is-collapsed" id="statsRangePanel">
       <div class="panel-head">
-        <h2>自定义周期</h2>
-        <button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起自定义周期">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
+        <h2><button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起自定义周期"><span class="panel-toggle-text">自定义周期</span></button></h2>
       </div>
       <div class="range-row">
         <button type="button" class="date-field" data-date-field="rangeStart" data-placeholder="开始日期" aria-label="开始日期"><span class="date-value">开始日期</span></button>
@@ -2647,7 +2644,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
     <div class="panel is-collapsed" id="statsPiePanel">
       <div class="panel-head">
-        <h2>支出占比</h2>
+        <h2><button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起支出占比"><span class="panel-toggle-text">支出占比</span></button></h2>
         <div class="cmp-tools">
           <select id="pieMode" style="width:auto">
             <option value="year">按年</option>
@@ -2656,16 +2653,13 @@ body.hide-income [data-export-type="income"]{display:none!important}
           <select id="pieYear" style="width:auto"></select>
           <select id="pieMonth" style="width:auto"></select>
         </div>
-        <button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起支出占比">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
       </div>
       <div id="pieChart"></div>
     </div>
 
     <div class="panel is-collapsed" id="statsMonthlyComparePanel">
       <div class="panel-head">
-        <h2>月度对比</h2>
+        <h2><button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起月度对比"><span class="panel-toggle-text">月度对比</span></button></h2>
         <div class="cmp-tools">
           <div class="type-switch" style="margin:0;width:160px">
             <button class="cmp-type-btn active" data-cmp-type="expense">支出</button>
@@ -2682,25 +2676,19 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
           <select id="cmpYear" style="width:auto"></select>
         </div>
-        <button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起月度对比">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
       </div>
       <div class="cmp-wrap" id="cmpTable"></div>
     </div>
 
     <div class="panel is-collapsed" id="statsYearlyComparePanel">
       <div class="panel-head">
-        <h2>年度对比</h2>
+        <h2><button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起年度对比"><span class="panel-toggle-text">年度对比</span></button></h2>
         <div class="cmp-tools">
           <div class="type-switch" style="margin:0;width:160px">
             <button class="year-cmp-btn active" data-year-cmp-type="expense">支出</button>
             <button class="year-cmp-btn" data-year-cmp-type="income">收入</button>
           </div>
         </div>
-        <button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起年度对比">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
       </div>
       <div class="cmp-wrap" id="yearCmpTable"></div>
     </div>
@@ -2710,11 +2698,8 @@ body.hide-income [data-export-type="income"]{display:none!important}
   <section class="page" id="page-budget" hidden>
     <div class="panel" id="dailyBudgetPanel">
       <div class="panel-head daily-budget-head">
-        <h2>每日预算</h2>
+        <h2><button class="panel-toggle" type="button" aria-expanded="true" aria-label="展开或收起每日预算"><span class="panel-toggle-text">每日预算</span></button></h2>
         <span class="budget-month-tag" id="dailyBudgetMonth">本月</span>
-        <button class="panel-toggle" type="button" aria-expanded="true" aria-label="展开或收起每日预算">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
       </div>
       <div id="dailyBudgetTotal"></div>
       <div class="daily-budget-metrics" id="dailyBudgetMetrics"></div>
@@ -2722,10 +2707,7 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
     <div class="panel is-collapsed" id="budgetOverviewPanel">
       <div class="panel-head">
-        <h2>预算概览</h2>
-        <button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起预算概览">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
+        <h2><button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起预算概览"><span class="panel-toggle-text">预算概览</span></button></h2>
       </div>
       <div id="budgetCurrentTotal"></div>
       <div class="budget-list" id="budgetCurrentList"></div>
@@ -2733,16 +2715,13 @@ body.hide-income [data-export-type="income"]{display:none!important}
 
     <div class="panel is-collapsed" id="budgetDetailPanel">
       <div class="panel-head budget-period-head">
-        <h2>预算明细</h2>
+        <h2><button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起预算明细"><span class="panel-toggle-text">预算明细</span></button></h2>
         <div class="cmp-tools budget-ym-tools">
           <button type="button" class="ym-button" id="btnBudgetYm" aria-label="选择预算年份和月份">
             <span class="ym-year" id="budgetYmYear">2026年</span>
             <span class="ym-month" id="budgetYmMonth">全年</span>
           </button>
         </div>
-        <button class="panel-toggle" type="button" aria-expanded="false" aria-label="展开或收起预算明细">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-        </button>
       </div>
       <div id="budgetPeriodTotal"></div>
       <div class="budget-list" id="budgetPeriodList"></div>
@@ -6542,7 +6521,7 @@ async function importExcel(file){
 }
 
 function bindPanelToggles(){
-  document.querySelectorAll('#page-stats .panel > .panel-head > .panel-toggle, #page-budget .panel > .panel-head > .panel-toggle')
+  document.querySelectorAll('#page-stats .panel > .panel-head .panel-toggle, #page-budget .panel > .panel-head .panel-toggle')
     .forEach(btn => {
       const panel = btn.closest('.panel');
       const sync = () => {
